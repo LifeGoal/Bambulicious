@@ -16,8 +16,8 @@ const plusJakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-    title: "Bambulicious — 3D-skrivare, Filament & Tillbehör",
-    description: "3D-skrivare, filament, reservdelar och mods från Bambu Lab, Creality och Anycubic.",
+    title: "Bambulicious",
+    description: "3D-skrivare, filament, reservdelar och mods från bland annat Bambu Lab, Creality och Anycubic.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode; }>) {
