@@ -47,7 +47,7 @@ export function Header({ shopName, categories }: HeaderProps) {
                 </div>
 
                 <div className="flex items-center justify-end gap-5 text-sm font-normal">
-                    <div className="hidden items-center gap-6 md:flex">
+                    {/* <div className="hidden items-center gap-6 md:flex">
                         <Link href="/admin/batch" className="transition-opacity hover:opacity-70">
                             Admin
                         </Link>
@@ -56,7 +56,7 @@ export function Header({ shopName, categories }: HeaderProps) {
                         </Link>
                     </div>
 
-                    <div className={`hidden h-4 w-px md:block ${isSolid ? "bg-neutral-300" : "bg-white/30"}`} />
+                    <div className={`hidden h-4 w-px md:block ${isSolid ? "bg-neutral-300" : "bg-white/30"}`} /> */}
 
                     <div className="flex items-center gap-4">
                         <button type="button" aria-label="Sök produkter" className="transition-opacity hover:opacity-70">
