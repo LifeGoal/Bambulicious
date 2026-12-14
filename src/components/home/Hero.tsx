@@ -100,13 +100,13 @@ export function Hero({ products }: HeroProps) {
                                 <span>{dimensionTag ?? activeProduct.productType}</span>
                             </div>
                             <p className="max-w-xs text-sm leading-relaxed text-white/85">
-                                {[activeProduct.vendor, ...featureTags].filter(Boolean).join(" · ")}
+                                {[activeProduct.vendor, ...featureTags].filter(Boolean).join(" / ")}
                             </p>
                             <div className="flex flex-wrap items-center gap-3">
-                                <Link href="#produkter" className="rounded-md bg-white/15 px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-white/25">
+                                <Link href="#produkter" className="rounded-md bg-white/15 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-white/25">
                                     Specifikationer
                                 </Link>
-                                <Link href="#produkter" className="flex items-center gap-2 rounded-md bg-white/15 px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-white/25">
+                                <Link href="#produkter" className="flex items-center gap-2 rounded-md bg-white/15 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-white/25">
                                     <Images className="size-3.5" strokeWidth={1.5} />
                                     <span>Visa galleri</span>
                                 </Link>
@@ -161,7 +161,7 @@ export function Hero({ products }: HeroProps) {
 
                             <div className="hidden h-6 w-px shrink-0 bg-neutral-200 sm:block" />
 
-                            <button type="button" onClick={() => hasMultipleProducts && setSelectorOpen((open) => !open)} className={`flex min-w-0 flex-1 items-center justify-between gap-3 px-3 text-left text-sm text-neutral-700 sm:px-0 ${hasMultipleProducts ? "cursor-pointer hover:text-neutral-900" : "cursor-default"}`}>
+                            <button type="button" onClick={() => hasMultipleProducts && setSelectorOpen((open) => !open)} className={`flex min-w-0 flex-1 items-center justify-between gap-3 px-3 py-2 text-left text-sm text-neutral-700 sm:px-0 ${hasMultipleProducts ? "cursor-pointer hover:text-neutral-900" : "cursor-default"}`}>
                                 <span className="truncate font-medium text-neutral-900">
                                     {activeProduct.vendor}
                                 </span>
