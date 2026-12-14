@@ -1,0 +1,48 @@
+export interface Money {
+    amount: string;
+    currencyCode: string;
+}
+
+export interface ProductImage {
+    url: string;
+    altText: string | null;
+    width: number | null;
+    height: number | null;
+}
+
+export interface ProductVariant {
+    id: string;
+    title: string;
+    availableForSale: boolean;
+    quantityAvailable: number | null;
+    price: Money;
+    compareAtPrice: Money | null;
+    selectedOptions: {
+        name: string;
+        value: string;
+    }[];
+    image: ProductImage | null;
+}
+
+export interface StoreProduct {
+    id: string;
+    handle: string;
+    title: string;
+    description: string;
+    vendor: string;
+    productType: string;
+    tags: string[];
+    availableForSale: boolean;
+    featuredImage: ProductImage | null;
+    images: ProductImage[];
+    priceRange: {
+        minVariantPrice: Money;
+        maxVariantPrice: Money;
+    };
+    variants: ProductVariant[];
+}
+
+export interface ShopInfo {
+    name: string;
+    description: string | null;
+}
