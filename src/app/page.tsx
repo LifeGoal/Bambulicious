@@ -1,4 +1,5 @@
 import { Header } from "@/components/layout/Header";
+import { Footer } from "@/components/layout/Footer";
 import { Hero } from "@/components/home/Hero";
 import { FeaturedCategories } from "@/components/home/FeaturedCategories";
 import { getHomeShowcaseData } from "@/lib/shopify/storefront";
@@ -27,6 +28,7 @@ export default async function HomePage() {
                 <Hero products={heroProducts} />
                 <FeaturedCategories sections={sections} />
             </main>
+            <Footer shopName={shop.name} categories={categories} />
         </div>
     );
 }

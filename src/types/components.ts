@@ -8,6 +8,11 @@ export interface HeaderProps {
     solid?: boolean;
 }
 
+export interface FooterProps {
+    shopName: string;
+    categories: string[];
+}
+
 export interface HeroProps {
     products: StoreProduct[];
 }

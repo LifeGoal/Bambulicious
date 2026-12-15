@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Header } from "@/components/layout/Header";
+import { Footer } from "@/components/layout/Footer";
 import { ProductCatalog } from "@/components/catalog/ProductCatalog";
 import { getCatalogPageData } from "@/lib/shopify/storefront";
 import type { ProductsPageProps, SortOption } from "@/types/components";
@@ -64,6 +65,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
                     autoFocusSearch={params.sok === "1"}
                 />
             </main>
+            <Footer shopName={shop.name} categories={categories} />
         </div>
     );
 }

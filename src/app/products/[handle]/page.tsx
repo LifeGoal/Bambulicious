@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 import { Header } from "@/components/layout/Header";
+import { Footer } from "@/components/layout/Footer";
 import { ProductDetail } from "@/components/product/ProductDetail";
 import { ProductDescription } from "@/components/product/ProductDescription";
 import { ProductSpecs } from "@/components/product/ProductSpecs";
@@ -77,6 +78,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
                     </section>
                 ) : null}
             </main>
+            <Footer shopName={shop.name} categories={categories} />
         </div>
     );
 }
