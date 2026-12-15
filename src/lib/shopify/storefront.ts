@@ -1,4 +1,4 @@
-import type { FeaturedCategorySection, GraphQLResponse, RawProductNode, ShopInfo, StoreProduct } from "@/types/shopify";
+import type { CatalogQueryParams, FeaturedCategorySection, GraphQLResponse, PageInfo, RawProductNode, ShopInfo, StoreProduct } from "@/types/shopify";
 
 function getStorefrontConfig() {
     const domain = (process.env.SHOPIFY_STORE_DOMAIN ?? "").replace(/^https?:\/\//, "").replace(/\/+$/, "").trim();
@@ -65,7 +65,15 @@ const PRODUCT_FIELDS_FRAGMENT = `
 const SHOP_AND_CATEGORIES_QUERY = `
     query GetShopAndCategories {
         shop { name description }
-        productTypes(first: 20) { nodes }
+        productTypes(first: 25) { nodes }
+    }
+`;
+
+const VENDORS_QUERY = `
+    query GetStoreVendors {
+        products(first: 250) {
+            nodes { vendor }
+        }
     }
 `;
 
@@ -73,6 +81,16 @@ const PRODUCTS_BY_QUERY = `
     ${PRODUCT_FIELDS_FRAGMENT}
     query GetProductsByQuery($first: Int!, $query: String) {
         products(first: $first, query: $query) {
+            nodes { ...ProductFields }
+        }
+    }
+`;
+
+const PAGINATED_PRODUCTS_QUERY = `
+    ${PRODUCT_FIELDS_FRAGMENT}
+    query GetPaginatedProducts($first: Int, $last: Int, $after: String, $before: String, $query: String, $sortKey: ProductSortKeys, $reverse: Boolean) {
+        products(first: $first, last: $last, after: $after, before: $before, query: $query, sortKey: $sortKey, reverse: $reverse) {
+            pageInfo { hasNextPage hasPreviousPage startCursor endCursor }
             nodes { ...ProductFields }
         }
     }
@@ -95,14 +113,44 @@ function mapProduct(node: RawProductNode): StoreProduct {
     };
 }
 
+function escapeQueryValue(value: string): string {
+    return value.replace(/["\\]/g, "").trim();
+}
+
+function buildProductQuery({ category, vendor, search }: Pick<CatalogQueryParams, "category" | "vendor" | "search">): string | undefined {
+    const clauses: string[] = [];
+    if (category) clauses.push(`product_type:"${escapeQueryValue(category)}"`);
+    if (vendor) clauses.push(`vendor:"${escapeQueryValue(vendor)}"`);
+    if (search) {
+        const cleaned = escapeQueryValue(search);
+        if (cleaned) clauses.push(cleaned);
+    }
+    return clauses.length > 0 ? clauses.join(" AND ") : undefined;
+}
+
+function mapSortOption(sort?: string, hasSearch = false): { sortKey: string; reverse: boolean } {
+    if (sort === "price-asc") return { sortKey: "PRICE", reverse: false };
+    if (sort === "price-desc") return { sortKey: "PRICE", reverse: true };
+    if (sort === "title-asc") return { sortKey: "TITLE", reverse: false };
+    return { sortKey: hasSearch ? "RELEVANCE" : "ID", reverse: false };
+}
+
 export async function getShopAndCategories(): Promise<{ shop: ShopInfo; categories: string[] }> {
     const data = await shopifyStorefrontFetch<{ shop: ShopInfo; productTypes: { nodes: string[] } }>(SHOP_AND_CATEGORIES_QUERY, undefined, 60);
     const categories = data.productTypes.nodes.map((type) => type.trim()).filter(Boolean);
-
     return { shop: data.shop, categories };
 }
 
-export async function getProducts(first = 100, query?: string): Promise<StoreProduct[]> {
+export async function getStoreVendors(): Promise<string[]> {
+    const data = await shopifyStorefrontFetch<{ products: { nodes: { vendor: string }[] } }>(VENDORS_QUERY, undefined, 300);
+    const vendorSet = new Set<string>();
+    for (const node of data.products.nodes) {
+        if (node.vendor.trim()) vendorSet.add(node.vendor.trim());
+    }
+    return [...vendorSet];
+}
+
+export async function getProducts(first = 20, query?: string): Promise<StoreProduct[]> {
     const data = await shopifyStorefrontFetch<{ products: { nodes: RawProductNode[] } }>(PRODUCTS_BY_QUERY, { first, query: query || undefined }, 30);
     return data.products.nodes.map(mapProduct);
 }
@@ -113,7 +161,7 @@ export async function getHomeShowcaseData(perCategory = 4): Promise<{ shop: Shop
     const [taggedHero, fallbackPrinters, ...categoryResults] = await Promise.all([
         getProducts(6, "tag:Hero"),
         getProducts(6, 'product_type:"3D-skrivare"'),
-        ...categories.map((category) => getProducts(perCategory, `product_type:"${category.replace(/"/g, '\\"')}"`)),
+        ...categories.map((category) => getProducts(perCategory, `product_type:"${escapeQueryValue(category)}"`)),
     ]);
 
     const heroProducts = taggedHero.length > 0 ? taggedHero : fallbackPrinters.length > 0 ? fallbackPrinters : categoryResults.flat().slice(0, 6);
@@ -122,9 +170,37 @@ export async function getHomeShowcaseData(perCategory = 4): Promise<{ shop: Shop
     return { shop, categories, heroProducts, sections };
 }
 
-export async function getCatalogPageData(): Promise<{ shop: ShopInfo; categories: string[]; products: StoreProduct[] }> {
-    const [{ shop, categories }, products] = await Promise.all([getShopAndCategories(), getProducts(100)]);
-    return { shop, categories, products };
+export async function getCatalogPageData(params: CatalogQueryParams = {}): Promise<{ shop: ShopInfo; categories: string[]; vendors: string[]; products: StoreProduct[]; pageInfo: PageInfo }> {
+    const pageSize = params.pageSize ?? 20;
+    const query = buildProductQuery(params);
+    const { sortKey, reverse } = mapSortOption(params.sort, Boolean(params.search));
+    const isBackward = Boolean(params.before);
+
+    const [{ shop, categories }, vendors, catalogData] = await Promise.all([
+        getShopAndCategories(),
+        getStoreVendors(),
+        shopifyStorefrontFetch<{ products: { pageInfo: PageInfo; nodes: RawProductNode[] } }>(
+            PAGINATED_PRODUCTS_QUERY,
+            {
+                first: isBackward ? undefined : pageSize,
+                last: isBackward ? pageSize : undefined,
+                after: isBackward ? undefined : params.after || undefined,
+                before: isBackward ? params.before : undefined,
+                query,
+                sortKey,
+                reverse,
+            },
+            30
+        ),
+    ]);
+
+    return {
+        shop,
+        categories,
+        vendors,
+        products: catalogData.products.nodes.map(mapProduct),
+        pageInfo: catalogData.products.pageInfo,
+    };
 }
 
 export function formatMoney(amount: string, currencyCode: string): string {
