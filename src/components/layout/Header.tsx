@@ -23,16 +23,16 @@ export function Header({ shopName, categories, solid = false }: HeaderProps) {
         <header className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${isSolid ? "bg-white/95 text-neutral-900 shadow-xs backdrop-blur-md" : "bg-transparent text-white"}`}>
             <div className="mx-auto grid w-full max-w-7xl grid-cols-3 items-center px-6 py-5 lg:px-12">
                 <div className="flex items-center gap-6">
-                    <button type="button" onClick={() => setMobileMenuOpen((open) => !open)} aria-label="Öppna meny" className="flex items-center justify-center lg:hidden">
-                        {mobileMenuOpen ? <X className="size-5" strokeWidth={1.5} /> : <Menu className="size-5" strokeWidth={1.5} />}
+                    <button type="button" onClick={() => setMobileMenuOpen((open) => !open)} aria-label="Öppna meny" className="flex items-center justify-center p-1 lg:hidden">
+                        {mobileMenuOpen ? <X className="size-5" strokeWidth={2} /> : <Menu className="size-5" strokeWidth={2} />}
                     </button>
 
                     <nav aria-label="Huvudmeny" className="hidden items-center gap-7 text-sm font-normal lg:flex">
-                        <Link href="/products" className="whitespace-nowrap transition-opacity hover:opacity-70">
+                        <Link href="/products" className="whitespace-nowrap transition-opacity hover:opacity-70 px-3 py-2">
                             Alla produkter
                         </Link>
                         {navCategories.map((category) => (
-                            <Link key={category} href={`/products?kategori=${encodeURIComponent(category)}`} className="whitespace-nowrap transition-opacity hover:opacity-70">
+                            <Link key={category} href={`/products?kategori=${encodeURIComponent(category)}`} className="whitespace-nowrap transition-opacity hover:opacity-70 px-3 py-2">
                                 {category}
                             </Link>
                         ))}
@@ -46,26 +46,12 @@ export function Header({ shopName, categories, solid = false }: HeaderProps) {
                 </div>
 
                 <div className="flex items-center justify-end gap-5 text-sm font-normal">
-                    {/* <div className="hidden items-center gap-6 md:flex">
-                        <Link href="/admin/batch" className="transition-opacity hover:opacity-70">
-                            Admin
+                    <div className="flex items-center gap-2">
+                        <Link href="/admin" aria-label="Adminkonto" className="p-1.5 transition-opacity hover:opacity-70">
+                            <User className="size-5" strokeWidth={2} />
                         </Link>
-                        <Link href="/admin/logs" className="transition-opacity hover:opacity-70">
-                            Loggar
-                        </Link>
-                    </div>
-
-                    <div className={`hidden h-4 w-px md:block ${isSolid ? "bg-neutral-300" : "bg-white/30"}`} /> */}
-
-                    <div className="flex items-center gap-4">
-                        <Link href="/products?sok=1" aria-label="Sök produkter" className="transition-opacity hover:opacity-70">
-                            <Search className="size-4" strokeWidth={1.5} />
-                        </Link>
-                        <Link href="/admin/batch" aria-label="Adminkonto" className="transition-opacity hover:opacity-70">
-                            <User className="size-4" strokeWidth={1.5} />
-                        </Link>
-                        <button type="button" aria-label="Varukorg" className="transition-opacity hover:opacity-70">
-                            <ShoppingBag className="size-4" strokeWidth={1.5} />
+                        <button type="button" aria-label="Varukorg" className="p-1.5 transition-opacity hover:opacity-70">
+                            <ShoppingBag className="size-5" strokeWidth={2} />
                         </button>
                     </div>
                 </div>
