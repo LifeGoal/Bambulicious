@@ -37,17 +37,19 @@ const PRODUCT_FIELDS_FRAGMENT = `
         handle
         title
         description
+        descriptionHtml
         vendor
         productType
         tags
         availableForSale
         featuredImage { url altText width height }
-        images(first: 6) { nodes { url altText width height } }
+        images(first: 10) { nodes { url altText width height } }
+        options { id name values }
         priceRange {
             minVariantPrice { amount currencyCode }
             maxVariantPrice { amount currencyCode }
         }
-        variants(first: 20) {
+        variants(first: 30) {
             nodes {
                 id
                 title
@@ -86,6 +88,13 @@ const PRODUCTS_BY_QUERY = `
     }
 `;
 
+const PRODUCT_BY_HANDLE_QUERY = `
+    ${PRODUCT_FIELDS_FRAGMENT}
+    query GetProductByHandle($handle: String!) {
+        product(handle: $handle) { ...ProductFields }
+    }
+`;
+
 const PAGINATED_PRODUCTS_QUERY = `
     ${PRODUCT_FIELDS_FRAGMENT}
     query GetPaginatedProducts($first: Int, $last: Int, $after: String, $before: String, $query: String, $sortKey: ProductSortKeys, $reverse: Boolean) {
@@ -102,12 +111,14 @@ function mapProduct(node: RawProductNode): StoreProduct {
         handle: node.handle,
         title: node.title,
         description: node.description,
+        descriptionHtml: node.descriptionHtml,
         vendor: node.vendor,
         productType: node.productType,
         tags: node.tags,
         availableForSale: node.availableForSale,
         featuredImage: node.featuredImage,
         images: node.images.nodes,
+        options: node.options,
         priceRange: node.priceRange,
         variants: node.variants.nodes,
     };
@@ -153,6 +164,22 @@ export async function getStoreVendors(): Promise<string[]> {
 export async function getProducts(first = 20, query?: string): Promise<StoreProduct[]> {
     const data = await shopifyStorefrontFetch<{ products: { nodes: RawProductNode[] } }>(PRODUCTS_BY_QUERY, { first, query: query || undefined }, 30);
     return data.products.nodes.map(mapProduct);
+}
+
+export async function getProductByHandle(handle: string): Promise<StoreProduct | null> {
+    const data = await shopifyStorefrontFetch<{ product: RawProductNode | null }>(PRODUCT_BY_HANDLE_QUERY, { handle }, 30);
+    return data.product ? mapProduct(data.product) : null;
+}
+
+export async function getProductPageData(handle: string): Promise<{ shop: ShopInfo; categories: string[]; product: StoreProduct | null; relatedProducts: StoreProduct[] }> {
+    const [{ shop, categories }, product] = await Promise.all([getShopAndCategories(), getProductByHandle(handle)]);
+    if (!product) return { shop, categories, product: null, relatedProducts: [] };
+
+    const categoryQuery = product.productType ? `product_type:"${escapeQueryValue(product.productType)}"` : undefined;
+    const candidates = await getProducts(5, categoryQuery);
+    const relatedProducts = candidates.filter((item) => item.id !== product.id).slice(0, 4);
+
+    return { shop, categories, product, relatedProducts };
 }
 
 export async function getHomeShowcaseData(perCategory = 4): Promise<{ shop: ShopInfo; categories: string[]; heroProducts: StoreProduct[]; sections: FeaturedCategorySection[] }> {

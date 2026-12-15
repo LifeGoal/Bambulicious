@@ -10,6 +10,12 @@ export interface ProductImage {
     height: number | null;
 }
 
+export interface ProductOption {
+    id: string;
+    name: string;
+    values: string[];
+}
+
 export interface ProductVariant {
     id: string;
     title: string;
@@ -26,12 +32,14 @@ export interface StoreProduct {
     handle: string;
     title: string;
     description: string;
+    descriptionHtml: string;
     vendor: string;
     productType: string;
     tags: string[];
     availableForSale: boolean;
     featuredImage: ProductImage | null;
     images: ProductImage[];
+    options: ProductOption[];
     priceRange: { minVariantPrice: Money; maxVariantPrice: Money };
     variants: ProductVariant[];
 }
@@ -73,12 +81,14 @@ export interface RawProductNode {
     handle: string;
     title: string;
     description: string;
+    descriptionHtml: string;
     vendor: string;
     productType: string;
     tags: string[];
     availableForSale: boolean;
     featuredImage: ProductImage | null;
     images: { nodes: ProductImage[] };
+    options: ProductOption[];
     priceRange: { minVariantPrice: Money; maxVariantPrice: Money };
     variants: { nodes: ProductVariant[] };
 }

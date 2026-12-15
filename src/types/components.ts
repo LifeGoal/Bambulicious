@@ -46,3 +46,19 @@ export interface ProductsPageProps {
         sok?: string;
     }>;
 }
+
+export interface ProductDetailProps {
+    product: StoreProduct;
+}
+
+export interface ProductPageProps {
+    params: Promise<{ handle: string }>;
+}
+
+export interface ProductDetailProps {
+    product: StoreProduct;
+}
+
+export interface ProductPageProps {
+    params: Promise<{ handle: string }>;
+}
