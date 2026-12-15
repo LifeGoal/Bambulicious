@@ -88,7 +88,7 @@ export function Hero({ products }: HeroProps) {
                                 {[activeProduct.vendor, ...featureTags].filter(Boolean).join(" / ")}
                             </p>
                             <div className="flex flex-wrap items-center gap-3">
-                                <Link href={`/products/${activeProduct.handle}`} className="rounded-md bg-white/15 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-white/25">
+                                <Link href={`/products/${activeProduct.handle}#specifikationer`} className="rounded-md bg-white/15 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-white/25">
                                     Specifikationer
                                 </Link>
                                 <Link href={`/products/${activeProduct.handle}#galleri`} className="flex items-center gap-2 rounded-md bg-white/15 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-white/25">

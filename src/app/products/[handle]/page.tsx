@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 import { Header } from "@/components/layout/Header";
 import { ProductDetail } from "@/components/product/ProductDetail";
+import { ProductDescription } from "@/components/product/ProductDescription";
+import { ProductSpecs } from "@/components/product/ProductSpecs";
 import { ProductCard } from "@/components/catalog/ProductCard";
 import { getProductByHandle, getProductPageData, getShopAndCategories } from "@/lib/shopify/storefront";
 import type { ProductPageProps } from "@/types/components";
@@ -50,6 +52,10 @@ export default async function ProductPage({ params }: ProductPageProps) {
                 </nav>
 
                 <ProductDetail product={product} />
+
+                <ProductDescription descriptionHtml={product.descriptionHtml} description={product.description} />
+
+                <ProductSpecs specifications={product.specifications} />
 
                 {relatedProducts.length > 0 ? (
                     <section className="flex flex-col gap-8 border-t border-neutral-200 pt-16">

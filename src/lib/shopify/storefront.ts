@@ -1,4 +1,4 @@
-import type { CatalogQueryParams, FeaturedCategorySection, GraphQLResponse, PageInfo, RawProductNode, ShopInfo, StoreProduct } from "@/types/shopify";
+import type { CatalogQueryParams, FeaturedCategorySection, GraphQLResponse, PageInfo, ProductSpecification, RawProductNode, ShopInfo, StoreProduct } from "@/types/shopify";
 
 function getStorefrontConfig() {
     const domain = (process.env.SHOPIFY_STORE_DOMAIN ?? "").replace(/^https?:\/\//, "").replace(/\/+$/, "").trim();
@@ -45,6 +45,7 @@ const PRODUCT_FIELDS_FRAGMENT = `
         featuredImage { url altText width height }
         images(first: 10) { nodes { url altText width height } }
         options { id name values }
+        specMetafield: metafield(namespace: "custom", key: "specifikationer") { value }
         priceRange {
             minVariantPrice { amount currencyCode }
             maxVariantPrice { amount currencyCode }
@@ -105,6 +106,26 @@ const PAGINATED_PRODUCTS_QUERY = `
     }
 `;
 
+function parseSpecifications(metafield: { value: string } | null): ProductSpecification[] {
+    if (!metafield?.value) return [];
+    try {
+        const parsed = JSON.parse(metafield.value);
+        if (!Array.isArray(parsed)) return [];
+        const specs: ProductSpecification[] = [];
+        for (const entry of parsed) {
+            if (typeof entry !== "string") continue;
+            const colonIndex = entry.indexOf(":");
+            if (colonIndex <= 0) continue;
+            const label = entry.slice(0, colonIndex).trim();
+            const value = entry.slice(colonIndex + 1).trim();
+            if (label && value) specs.push({ label, value });
+        }
+        return specs;
+    } catch {
+        return [];
+    }
+}
+
 function mapProduct(node: RawProductNode): StoreProduct {
     return {
         id: node.id,
@@ -119,6 +140,7 @@ function mapProduct(node: RawProductNode): StoreProduct {
         featuredImage: node.featuredImage,
         images: node.images.nodes,
         options: node.options,
+        specifications: parseSpecifications(node.specMetafield),
         priceRange: node.priceRange,
         variants: node.variants.nodes,
     };

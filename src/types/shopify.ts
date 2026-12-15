@@ -16,6 +16,11 @@ export interface ProductOption {
     values: string[];
 }
 
+export interface ProductSpecification {
+    label: string;
+    value: string;
+}
+
 export interface ProductVariant {
     id: string;
     title: string;
@@ -40,6 +45,7 @@ export interface StoreProduct {
     featuredImage: ProductImage | null;
     images: ProductImage[];
     options: ProductOption[];
+    specifications: ProductSpecification[];
     priceRange: { minVariantPrice: Money; maxVariantPrice: Money };
     variants: ProductVariant[];
 }
@@ -89,6 +95,7 @@ export interface RawProductNode {
     featuredImage: ProductImage | null;
     images: { nodes: ProductImage[] };
     options: ProductOption[];
+    specMetafield: { value: string } | null;
     priceRange: { minVariantPrice: Money; maxVariantPrice: Money };
     variants: { nodes: ProductVariant[] };
 }
