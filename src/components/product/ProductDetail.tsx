@@ -87,7 +87,7 @@ export function ProductDetail({ product, shop }: ProductDetailProps) {
 
                     {currentImage ? (
                         <div className="relative size-full">
-                            <Image src={currentImage.url} alt={currentImage.altText ?? product.title} fill priority sizes="(max-width: 1024px) 100vw, 50vw" className="object-contain" />
+                            <Image src={currentImage.url} alt={currentImage.altText ?? product.title} fill priority loading="eager" sizes="(max-width: 1024px) 100vw, 50vw" className="object-contain" />
                         </div>
                     ) : <span className="text-sm text-neutral-400">Bild saknas</span>}
                 </div>
@@ -99,7 +99,7 @@ export function ProductDetail({ product, shop }: ProductDetailProps) {
                             return (
                                 <button key={img.url} type="button" onClick={() => setActiveImageUrl(img.url)} className={`relative aspect-square overflow-hidden rounded-xl bg-[#F4F5F3] p-2 transition-all ${isActive ? "ring-2 ring-neutral-900" : "opacity-75 hover:opacity-100"}`}>
                                     <div className="relative size-full">
-                                        <Image src={img.url} alt={img.altText ?? product.title} fill sizes="120px" className="object-contain" />
+                                        <Image src={img.url} alt={img.altText ?? product.title} fill loading="lazy" sizes="120px" className="object-contain" />
                                     </div>
                                 </button>
                             );
