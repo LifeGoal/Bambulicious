@@ -50,9 +50,16 @@ export interface StoreProduct {
     variants: ProductVariant[];
 }
 
+export interface ShopPolicy {
+    title: string;
+    body: string;
+}
+
 export interface ShopInfo {
     name: string;
     description: string | null;
+    shippingPolicy?: ShopPolicy | null;
+    refundPolicy?: ShopPolicy | null;
 }
 
 export interface FeaturedCategorySection {

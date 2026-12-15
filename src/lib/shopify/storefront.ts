@@ -67,7 +67,12 @@ const PRODUCT_FIELDS_FRAGMENT = `
 
 const SHOP_AND_CATEGORIES_QUERY = `
     query GetShopAndCategories {
-        shop { name description }
+        shop {
+            name
+            description
+            shippingPolicy { title body }
+            refundPolicy { title body }
+        }
         productTypes(first: 25) { nodes }
     }
 `;

@@ -1,4 +1,4 @@
-import type { FeaturedCategorySection, PageInfo, ProductSpecification, StoreProduct } from "./shopify";
+import type { FeaturedCategorySection, PageInfo, ProductSpecification, ShopInfo, StoreProduct } from "./shopify";
 
 export type SortOption = "default" | "price-asc" | "price-desc" | "title-asc";
 
@@ -49,6 +49,14 @@ export interface ProductsPageProps {
 
 export interface ProductDetailProps {
     product: StoreProduct;
+    shop?: ShopInfo;
+}
+
+export interface ProductInfoItem {
+    id: string;
+    title: string;
+    body: string;
+    isHtml?: boolean;
 }
 
 export interface ProductDescriptionProps {

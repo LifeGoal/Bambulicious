@@ -2,12 +2,12 @@
 
 import { useMemo, useState } from "react";
 import Image from "next/image";
-import { Minus, Plus } from "lucide-react";
-import type { ProductDetailProps } from "@/types/components";
+import { ChevronDown, Minus, Plus, RotateCcw, ShieldCheck, Truck } from "lucide-react";
+import type { ProductDetailProps, ProductInfoItem } from "@/types/components";
 import type { ProductImage } from "@/types/shopify";
 import { formatMoney } from "@/lib/shopify/storefront";
 
-export function ProductDetail({ product }: ProductDetailProps) {
+export function ProductDetail({ product, shop }: ProductDetailProps) {
     const initialVariant = product.variants.find((variant) => variant.availableForSale) ?? product.variants[0];
     const [selectedOptions, setSelectedOptions] = useState<Record<string, string>>(() => {
         const map: Record<string, string> = {};
@@ -15,6 +15,7 @@ export function ProductDetail({ product }: ProductDetailProps) {
         return map;
     });
     const [quantity, setQuantity] = useState(1);
+    const [openInfoId, setOpenInfoId] = useState<string | null>("shipping");
 
     const galleryImages = useMemo<ProductImage[]>(() => {
         const seen = new Set<string>();
@@ -54,6 +55,25 @@ export function ProductDetail({ product }: ProductDetailProps) {
     };
 
     const totalPriceLabel = formatMoney(String(priceAmount * quantity), price.currencyCode);
+    const infoItems: ProductInfoItem[] = [
+        {
+            id: "shipping",
+            title: shop?.shippingPolicy?.title || "Leverans & frakt",
+            body: shop?.shippingPolicy?.body || "Skickas från lager inom 1-2 vardagar med spårbar leverans. Fri frakt på beställningar över 1 500 kr.",
+            isHtml: Boolean(shop?.shippingPolicy?.body),
+        },
+        {
+            id: "returns",
+            title: shop?.refundPolicy?.title || "Ångerrätt & returer",
+            body: shop?.refundPolicy?.body || "30 dagars öppet köp och enkel retur. Produkten returneras i oanvänt skick i originalförpackning.",
+            isHtml: Boolean(shop?.refundPolicy?.body),
+        },
+        {
+            id: "warranty",
+            title: "Garanti & support",
+            body: "2 års garanti på 3D-skrivare och hårdvara samt 3 års reklamationsrätt enligt konsumentköplagen.",
+        },
+    ];
 
     return (
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-2 lg:gap-16">
@@ -159,6 +179,31 @@ export function ProductDetail({ product }: ProductDetailProps) {
                         ))}
                     </div>
                 ) : null}
+
+                <div className="flex flex-col border-t border-neutral-200">
+                    {infoItems.map((item) => {
+                        const isOpen = openInfoId === item.id;
+                        const Icon = item.id === "shipping" ? Truck : item.id === "returns" ? RotateCcw : ShieldCheck;
+                        return (
+                            <div key={item.id} className="flex flex-col border-b border-neutral-200">
+                                <button type="button" onClick={() => setOpenInfoId(isOpen ? null : item.id)} aria-expanded={isOpen} className="flex items-center justify-between gap-4 py-4 text-left text-sm font-medium text-neutral-900 transition-opacity hover:opacity-70">
+                                    <span className="flex items-center gap-3">
+                                        <Icon className="size-4 shrink-0 text-neutral-500" strokeWidth={1.5} />
+                                        <span>{item.title}</span>
+                                    </span>
+                                    <ChevronDown className={`size-4 shrink-0 text-neutral-400 transition-transform ${isOpen ? "rotate-180" : ""}`} strokeWidth={1.5} />
+                                </button>
+                                {isOpen ? (
+                                    item.isHtml ? (
+                                        <div className="pb-4 pl-7 text-sm leading-relaxed text-neutral-600" dangerouslySetInnerHTML={{ __html: item.body }} />
+                                    ) : (
+                                        <p className="pb-4 pl-7 text-sm leading-relaxed text-neutral-600">{item.body}</p>
+                                    )
+                                ) : null}
+                            </div>
+                        );
+                    })}
+                </div>
             </div>
         </div>
     );
