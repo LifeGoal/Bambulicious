@@ -108,7 +108,7 @@ export function ProductDetail({ product, shop }: ProductDetailProps) {
                 ) : null}
             </div>
 
-            <div className="flex flex-col gap-6 lg:sticky lg:top-28 lg:self-start">
+            <div className="flex flex-col gap-6 lg:top-28 lg:self-start">
                 <div className="flex flex-col gap-2">
                     <p className="text-sm text-neutral-500">
                         {[product.vendor, product.productType].filter(Boolean).join(" / ")}
