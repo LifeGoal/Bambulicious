@@ -59,7 +59,7 @@ export function ProductDetail({ product, shop }: ProductDetailProps) {
         {
             id: "shipping",
             title: shop?.shippingPolicy?.title || "Leverans & frakt",
-            body: shop?.shippingPolicy?.body || "Skickas från lager inom 1-2 vardagar med spårbar leverans. Fri frakt på beställningar över 1 500 kr.",
+            body: shop?.shippingPolicy?.body || "Skickas från lager inom 1-2 arbetsdagar med spårbar leverans. Fri frakt på beställningar över 1 500 kr.",
             isHtml: Boolean(shop?.shippingPolicy?.body),
         },
         {
