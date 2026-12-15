@@ -10,12 +10,9 @@ export function ProductDescription({ descriptionHtml, description }: ProductDesc
             </h2>
 
             {descriptionHtml ? (
-                <div
-                    className="flex max-w-3xl flex-col gap-4 text-sm leading-relaxed text-neutral-600 [&_h1]:font-display [&_h1]:text-lg [&_h1]:font-normal [&_h1]:text-neutral-900 [&_h2]:font-display [&_h2]:text-lg [&_h2]:font-normal [&_h2]:text-neutral-900 [&_h3]:text-base [&_h3]:font-medium [&_h3]:text-neutral-900 [&_li]:leading-relaxed [&_strong]:font-medium [&_strong]:text-neutral-900 [&_ul]:flex [&_ul]:list-disc [&_ul]:flex-col [&_ul]:gap-1.5 [&_ul]:pl-5"
-                    dangerouslySetInnerHTML={{ __html: descriptionHtml }}
-                />
+                <div className="flex flex-col gap-4 text-sm leading-relaxed text-neutral-600 [&_h1]:font-display [&_h1]:text-lg [&_h1]:font-normal [&_h1]:text-neutral-900 [&_h2]:font-display [&_h2]:text-lg [&_h2]:font-normal [&_h2]:text-neutral-900 [&_h3]:text-base [&_h3]:font-medium [&_h3]:text-neutral-900 [&_li]:leading-relaxed [&_strong]:font-medium [&_strong]:text-neutral-900 [&_ul]:flex [&_ul]:list-disc [&_ul]:flex-col [&_ul]:gap-1.5 [&_ul]:pl-5" dangerouslySetInnerHTML={{ __html: descriptionHtml }} />
             ) : (
-                <p className="max-w-3xl text-sm leading-relaxed text-neutral-600">{description}</p>
+                <p className="text-sm leading-relaxed text-neutral-600">{description}</p>
             )}
         </section>
     );
