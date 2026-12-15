@@ -1,4 +1,4 @@
-import type { FeaturedCategorySection, StoreProduct } from "./shopify";
+import type { FeaturedCategorySection, PageInfo, StoreProduct } from "./shopify";
 
 export type SortOption = "default" | "price-asc" | "price-desc" | "title-asc";
 
@@ -23,10 +23,26 @@ export interface ProductCardProps {
 export interface ProductCatalogProps {
     products: StoreProduct[];
     categories: string[];
-    initialCategory?: string;
+    vendors: string[];
+    pageInfo: PageInfo;
+    currentPage: number;
+    pageSize: number;
+    selectedCategory: string;
+    selectedVendor: string;
+    searchQuery: string;
+    sortBy: SortOption;
     autoFocusSearch?: boolean;
 }
 
 export interface ProductsPageProps {
-    searchParams: Promise<{ kategori?: string; sok?: string }>;
+    searchParams: Promise<{
+        kategori?: string;
+        marke?: string;
+        q?: string;
+        sort?: string;
+        after?: string;
+        before?: string;
+        sida?: string;
+        sok?: string;
+    }>;
 }

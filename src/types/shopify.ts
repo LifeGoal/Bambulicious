@@ -46,6 +46,23 @@ export interface FeaturedCategorySection {
     products: StoreProduct[];
 }
 
+export interface PageInfo {
+    hasNextPage: boolean;
+    hasPreviousPage: boolean;
+    startCursor: string | null;
+    endCursor: string | null;
+}
+
+export interface CatalogQueryParams {
+    pageSize?: number;
+    category?: string;
+    vendor?: string;
+    search?: string;
+    sort?: string;
+    after?: string;
+    before?: string;
+}
+
 export interface GraphQLResponse<T> {
     data?: T;
     errors?: { message: string }[];
