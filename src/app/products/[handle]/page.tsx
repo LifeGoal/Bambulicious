@@ -51,7 +51,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
                     <span className="text-neutral-900">{product.title}</span>
                 </nav>
 
-                <ProductDetail product={product} />
+                <ProductDetail product={product} shop={shop} />
 
                 <ProductDescription descriptionHtml={product.descriptionHtml} description={product.description} />
 
