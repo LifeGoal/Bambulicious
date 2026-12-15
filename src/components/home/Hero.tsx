@@ -4,11 +4,8 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Box, ChevronDown, Images } from "lucide-react";
-import type { StoreProduct } from "@/lib/shopify/types";
-
-interface HeroProps {
-    products: StoreProduct[];
-}
+import type { HeroProps } from "@/types/components";
+import type { StoreProduct } from "@/types/shopify";
 
 function formatPrice(amount: string, currencyCode: string): string {
     const value = Number.parseFloat(amount);
@@ -30,13 +27,7 @@ function extractDimensionTag(tags: string[]): string | null {
 }
 
 function extractFeatureTags(product: StoreProduct, dimensionTag: string | null): string[] {
-    const ignore = new Set([
-        product.vendor.toLowerCase(),
-        product.productType.toLowerCase(),
-        dimensionTag?.toLowerCase() ?? "",
-        "hero",
-    ].filter(Boolean));
-
+    const ignore = new Set([product.vendor.toLowerCase(), product.productType.toLowerCase(), dimensionTag?.toLowerCase() ?? "", "hero"].filter(Boolean));
     return product.tags.filter((tag) => !ignore.has(tag.toLowerCase())).slice(0, 4);
 }
 
@@ -48,9 +39,7 @@ export function Hero({ products }: HeroProps) {
     if (!activeProduct) {
         return (
             <section className="flex min-h-screen w-full flex-col items-center justify-center gap-4 bg-linear-to-b from-[#A5BAA4] via-[#8FA790] to-[#748D77] px-6 text-center text-white">
-                <p className="max-w-md text-sm text-white/85">
-                    Inga publicerade produkter hittades i Shopify.
-                </p>
+                <p className="max-w-md text-sm text-white/85">Inga publicerade produkter hittades i Shopify.</p>
             </section>
         );
     }
@@ -69,20 +58,16 @@ export function Hero({ products }: HeroProps) {
         <section className="relative flex min-h-screen w-full flex-col justify-between bg-linear-to-b from-[#A5BAA4] via-[#8FA790] to-[#748D77] text-white">
             <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col justify-between gap-8 px-6 pt-24 pb-8 lg:px-12 lg:pt-28 lg:pb-10">
                 <div className="flex flex-1 flex-col items-center justify-center gap-6">
-                    <h1 className="max-w-5xl text-center text-5xl leading-none font-normal tracking-tight text-white sm:text-7xl lg:text-8xl" style={{ fontFamily: "var(--font-display)" }}>
+                    <h1 className="font-display max-w-5xl text-center text-5xl leading-none font-normal tracking-tight text-white sm:text-7xl lg:text-8xl">
                         {activeProduct.title}
                     </h1>
 
                     <div className="grid w-full grid-cols-1 items-end gap-8 lg:grid-cols-3 lg:gap-10">
                         <div className="order-2 flex max-w-sm flex-col gap-4 lg:order-1">
-                            {descriptionExcerpt ? (<p className="text-sm leading-relaxed text-white/90">{descriptionExcerpt}</p>) : null}
+                            {descriptionExcerpt ? <p className="text-sm leading-relaxed text-white/90">{descriptionExcerpt}</p> : null}
                             <div className="flex flex-wrap items-baseline gap-3">
-                                <span className="text-base font-medium text-white">
-                                    {priceLabel}
-                                </span>
-                                <span className="text-xs text-white/75">
-                                    {stockLabel}
-                                </span>
+                                <span className="text-base font-medium text-white">{priceLabel}</span>
+                                <span className="text-xs text-white/75">{stockLabel}</span>
                             </div>
                         </div>
 
@@ -103,10 +88,10 @@ export function Hero({ products }: HeroProps) {
                                 {[activeProduct.vendor, ...featureTags].filter(Boolean).join(" / ")}
                             </p>
                             <div className="flex flex-wrap items-center gap-3">
-                                <Link href="#produkter" className="rounded-md bg-white/15 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-white/25">
+                                <Link href={`/products/${activeProduct.handle}`} className="rounded-md bg-white/15 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-white/25">
                                     Specifikationer
                                 </Link>
-                                <Link href="#produkter" className="flex items-center gap-2 rounded-md bg-white/15 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-white/25">
+                                <Link href={`/products/${activeProduct.handle}#galleri`} className="flex items-center gap-2 rounded-md bg-white/15 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-white/25">
                                     <Images className="size-3.5" strokeWidth={1.5} />
                                     <span>Visa galleri</span>
                                 </Link>
@@ -125,24 +110,14 @@ export function Hero({ products }: HeroProps) {
                                         const isSelected = index === selectedIndex;
 
                                         return (
-                                            <button
-                                                key={product.id}
-                                                type="button"
-                                                onClick={() => {
-                                                    setSelectedIndex(index);
-                                                    setSelectorOpen(false);
-                                                }}
-                                                className={`flex items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm transition-colors ${isSelected ? "bg-neutral-100 font-medium text-neutral-900" : "text-neutral-700 hover:bg-neutral-50"}`}
-                                            >
+                                            <button key={product.id} type="button" onClick={() => { setSelectedIndex(index); setSelectorOpen(false); }} className={`flex items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm transition-colors ${isSelected ? "bg-neutral-100 font-medium text-neutral-900" : "text-neutral-700 hover:bg-neutral-50"}`}>
                                                 <div className="flex min-w-0 items-center gap-3">
                                                     {thumb ? (
                                                         <div className="relative size-8 shrink-0 overflow-hidden rounded-md bg-neutral-50">
                                                             <Image src={thumb} alt={product.title} fill sizes="32px" className="object-contain p-0.5" />
                                                         </div>
                                                     ) : null}
-                                                    <span className="truncate">
-                                                        {product.title}
-                                                    </span>
+                                                    <span className="truncate">{product.title}</span>
                                                 </div>
                                                 <span className="shrink-0 whitespace-nowrap text-xs text-neutral-500">
                                                     {formatPrice(product.priceRange.minVariantPrice.amount, product.priceRange.minVariantPrice.currencyCode)}
@@ -155,16 +130,14 @@ export function Hero({ products }: HeroProps) {
                         ) : null}
 
                         <div className="flex w-full flex-col items-stretch justify-between gap-3 rounded-xl bg-white p-2 text-neutral-900 shadow-lg sm:flex-row sm:items-center sm:gap-4 sm:pl-5">
-                            <span className="truncate px-3 py-1 text-base font-medium text-neutral-900 sm:max-w-xs sm:px-0 sm:py-0" style={{ fontFamily: "var(--font-display)" }}>
+                            <span className="font-display truncate px-3 py-1 text-base font-medium text-neutral-900 sm:max-w-xs sm:px-0 sm:py-0">
                                 {activeProduct.title}
                             </span>
 
                             <div className="hidden h-6 w-px shrink-0 bg-neutral-200 sm:block" />
 
                             <button type="button" onClick={() => hasMultipleProducts && setSelectorOpen((open) => !open)} className={`flex min-w-0 flex-1 items-center justify-between gap-3 px-3 py-2 text-left text-sm text-neutral-700 sm:px-0 ${hasMultipleProducts ? "cursor-pointer hover:text-neutral-900" : "cursor-default"}`}>
-                                <span className="truncate font-medium text-neutral-900">
-                                    {activeProduct.vendor}
-                                </span>
+                                <span className="truncate font-medium text-neutral-900">{activeProduct.vendor}</span>
                                 {hasMultipleProducts ? (
                                     <span className="flex shrink-0 items-center gap-1.5 whitespace-nowrap text-xs text-neutral-500">
                                         <span>+{products.length - 1} modeller</span>
