@@ -1,9 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import { ChevronDown, Minus, Plus, RotateCcw, ShieldCheck, Truck } from "lucide-react";
 import { useCart } from "@/components/cart/CartProvider";
+import { trackAddToCart, trackViewItem } from "@/lib/analytics/gtm";
 import type { ProductDetailProps, ProductInfoItem } from "@/types/components";
 import type { ProductImage } from "@/types/shopify";
 import { formatMoney } from "@/lib/shopify/storefront";
@@ -35,6 +36,10 @@ export function ProductDetail({ product, shop }: ProductDetailProps) {
     const activeVariant = useMemo(() => {
         return (product.variants.find((variant) => variant.selectedOptions.every((opt) => selectedOptions[opt.name] === opt.value)) ?? initialVariant);
     }, [product.variants, selectedOptions, initialVariant]);
+
+    useEffect(() => {
+        trackViewItem(product, initialVariant);
+    }, [product.id]);
 
     const [activeImageUrl, setActiveImageUrl] = useState<string>(initialVariant?.image?.url ?? galleryImages[0]?.url ?? "");
     const currentImage = galleryImages.find((img) => img.url === activeImageUrl) ?? activeVariant?.image ?? galleryImages[0] ?? null;
@@ -166,7 +171,11 @@ export function ProductDetail({ product, shop }: ProductDetailProps) {
                     <button
                         type="button"
                         disabled={!isAvailable || !activeVariant || isBusy}
-                        onClick={() => activeVariant && addItem(activeVariant.id, quantity)}
+                        onClick={async () => {
+                            if (!activeVariant) return;
+                            await addItem(activeVariant.id, quantity);
+                            trackAddToCart(product, activeVariant, quantity);
+                        }}
                         className="flex flex-1 items-center justify-between gap-4 rounded-xl bg-neutral-900 px-6 py-3.5 text-sm font-medium text-white transition-colors hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-40"
                     >
                         <span>{isBusy ? "Lägger till..." : isAvailable ? "Lägg i varukorg" : "Slut i lager"}</span>

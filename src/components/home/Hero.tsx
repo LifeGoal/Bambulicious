@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Box, ChevronDown, Images } from "lucide-react";
 import { useCart } from "@/components/cart/CartProvider";
+import { trackAddToCart } from "@/lib/analytics/gtm";
 import type { HeroProps } from "@/types/components";
 import type { StoreProduct } from "@/types/shopify";
 
@@ -55,6 +56,11 @@ export function Hero({ products }: HeroProps) {
     const featureTags = extractFeatureTags(activeProduct, dimensionTag);
     const descriptionExcerpt = summarizeDescription(activeProduct.description);
     const hasMultipleProducts = products.length > 1;
+    const handleAddToCart = async () => {
+        if (!activeVariant) return;
+        await addItem(activeVariant.id, 1);
+        trackAddToCart(activeProduct, activeVariant, 1);
+    };
 
     return (
         <section className="relative flex min-h-screen w-full flex-col justify-between bg-linear-to-b from-[#A5BAA4] via-[#8FA790] to-[#748D77] text-white">
@@ -148,7 +154,7 @@ export function Hero({ products }: HeroProps) {
                                 ) : null}
                             </button>
 
-                            <button type="button" disabled={!activeVariant || !activeProduct.availableForSale || isBusy} onClick={() => activeVariant && addItem(activeVariant.id, 1)} className="flex shrink-0 items-center justify-between gap-5 whitespace-nowrap rounded-lg bg-neutral-900 px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-50">
+                            <button type="button" disabled={!activeVariant || !activeProduct.availableForSale || isBusy} onClick={handleAddToCart} className="flex shrink-0 items-center justify-between gap-5 whitespace-nowrap rounded-lg bg-neutral-900 px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-50">
                                 <span>{isBusy ? "Lägger till..." : activeProduct.availableForSale ? "Lägg i varukorg" : "Slut i lager"}</span>
                                 <span>{priceLabel}</span>
                             </button>

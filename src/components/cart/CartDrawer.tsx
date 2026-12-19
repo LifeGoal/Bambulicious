@@ -7,6 +7,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
 import { useCart } from "./CartProvider";
 import { formatMoney } from "@/lib/shopify/storefront";
+import { trackBeginCheckout, trackRemoveFromCart } from "@/lib/analytics/gtm";
 
 export function CartDrawer() {
     const { cart, isOpen, isBusy, error, closeCart, updateQuantity, removeItem } = useCart();
@@ -89,7 +90,7 @@ export function CartDrawer() {
 
                                                     <div className="flex items-center justify-between gap-3">
                                                         <div className="flex items-center gap-1 rounded-lg bg-neutral-100 px-1 py-0.5">
-                                                            <button type="button" disabled={isBusy} onClick={() => updateQuantity(line.id, line.quantity - 1)} aria-label="Minska antal" className="flex size-7 items-center justify-center rounded-md text-neutral-700 transition-colors hover:bg-neutral-200 disabled:opacity-40">
+                                                            <button type="button" disabled={isBusy} onClick={() => { if (line.quantity <= 1) trackRemoveFromCart(line); updateQuantity(line.id, line.quantity - 1); }} aria-label="Minska antal" className="flex size-7 items-center justify-center rounded-md text-neutral-700 transition-colors hover:bg-neutral-200 disabled:opacity-40">
                                                                 <Minus className="size-3.5" strokeWidth={1.5} />
                                                             </button>
                                                             <span className="min-w-6 text-center text-xs font-medium text-neutral-900">{line.quantity}</span>
@@ -98,7 +99,7 @@ export function CartDrawer() {
                                                             </button>
                                                         </div>
 
-                                                        <button type="button" disabled={isBusy} onClick={() => removeItem(line.id)} aria-label="Ta bort produkt" className="rounded-md p-1.5 text-neutral-600 transition-colors hover:bg-neutral-100 hover:text-neutral-900 disabled:opacity-40">
+                                                        <button type="button" disabled={isBusy} onClick={() => { trackRemoveFromCart(line); removeItem(line.id); }} aria-label="Ta bort produkt" className="rounded-md p-1.5 text-neutral-600 transition-colors hover:bg-neutral-100 hover:text-neutral-900 disabled:opacity-40">
                                                             <Trash2 className="size-4" strokeWidth={1.5} />
                                                         </button>
                                                     </div>
@@ -123,7 +124,7 @@ export function CartDrawer() {
                                 </div>
 
                                 <div className="flex flex-col gap-2.5">
-                                    <a href={cart.checkoutUrl} className="flex w-full items-center justify-center rounded-xl bg-neutral-900 px-6 py-3.5 text-sm font-medium text-white transition-colors hover:bg-neutral-800">
+                                    <a href={cart.checkoutUrl} onClick={() => trackBeginCheckout(cart)} className="flex w-full items-center justify-center rounded-xl bg-neutral-900 px-6 py-3.5 text-sm font-medium text-white transition-colors hover:bg-neutral-800">
                                         Gå till kassan
                                     </a>
                                     <button type="button" onClick={closeCart} className="flex w-full items-center justify-center rounded-xl border border-neutral-300 bg-white px-6 py-3 text-sm font-medium text-neutral-900 transition-colors hover:bg-neutral-100">
