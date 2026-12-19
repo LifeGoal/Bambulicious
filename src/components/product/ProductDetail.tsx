@@ -88,7 +88,7 @@ export function ProductDetail({ product, shop }: ProductDetailProps) {
 
                     {currentImage ? (
                         <Image src={currentImage.url} alt={currentImage.altText ?? product.title} width={currentImage.width ?? 1000} height={currentImage.height ?? 1000} priority loading="eager" sizes="(max-width: 1024px) 100vw, 50vw" className="size-full object-contain" />
-                    ) : <span className="text-sm text-neutral-400">Bild saknas</span>}
+                    ) : <span className="text-sm text-neutral-600">Bild saknas</span>}
                 </div>
 
                 {galleryImages.length > 1 ? (
@@ -121,7 +121,7 @@ export function ProductDetail({ product, shop }: ProductDetailProps) {
                         {formatMoney(price.amount, price.currencyCode)}
                     </span>
                     {hasDiscount && compareAtPrice ? (
-                        <span className="text-base text-neutral-400 line-through">
+                        <span className="text-base text-neutral-600 line-through">
                             {formatMoney(compareAtPrice.amount, compareAtPrice.currencyCode)}
                         </span>
                     ) : null}
@@ -188,7 +188,7 @@ export function ProductDetail({ product, shop }: ProductDetailProps) {
                                         <Icon className="size-4 shrink-0 text-neutral-500" strokeWidth={1.5} />
                                         <span>{item.title}</span>
                                     </span>
-                                    <ChevronDown className={`size-4 shrink-0 text-neutral-400 transition-transform ${isOpen ? "rotate-180" : ""}`} strokeWidth={1.5} />
+                                    <ChevronDown className={`size-4 shrink-0 text-neutral-600 transition-transform ${isOpen ? "rotate-180" : ""}`} strokeWidth={1.5} />
                                 </button>
                                 {isOpen ? (
                                     item.isHtml ? (

@@ -69,10 +69,10 @@ export function ProductCatalog({ products, categories, vendors, pageInfo, curren
 
                     <div className="flex flex-wrap items-center gap-3">
                         <form onSubmit={(e) => { e.preventDefault(); navigate({ q: searchInput }); }} className="flex flex-1 items-center gap-2 rounded-lg bg-[#F4F5F3] px-3 py-2 text-sm text-neutral-900 sm:flex-initial">
-                            <Search className="size-4 shrink-0 text-neutral-400" strokeWidth={1.5} />
-                            <input id="katalog-sok" type="search" value={searchInput} onChange={(e) => setSearchInput(e.target.value)} placeholder="Sök skrivare, filament..." className="w-full bg-transparent text-sm text-neutral-900 placeholder:text-neutral-400 focus:outline-none sm:w-52" />
+                            <Search className="size-4 shrink-0 text-neutral-600" strokeWidth={1.5} />
+                            <input id="katalog-sok" type="search" value={searchInput} onChange={(e) => setSearchInput(e.target.value)} placeholder="Sök skrivare, filament..." className="w-full bg-transparent text-sm text-neutral-900 placeholder:text-neutral-600 focus:outline-none sm:w-52" />
                             {searchInput ? (
-                                <button type="button" onClick={() => { setSearchInput(""); navigate({ q: "" }); }} aria-label="Rensa sökning" className="text-neutral-400 transition-colors hover:text-neutral-700">
+                                <button type="button" onClick={() => { setSearchInput(""); navigate({ q: "" }); }} aria-label="Rensa sökning" className="text-neutral-600 transition-colors hover:text-neutral-700">
                                     <X className="size-3.5" strokeWidth={1.5} />
                                 </button>
                             ) : null}

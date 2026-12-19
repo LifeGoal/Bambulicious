@@ -25,7 +25,7 @@ export function ProductCard({ product }: ProductCardProps) {
                 ) : null}
                 {image ? (
                     <Image src={image.url} alt={image.altText ?? product.title} width={image.width ?? 1000} height={image.height ?? 1000} loading="lazy" sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw" className="size-full object-contain transition-transform duration-500 ease-out group-hover:scale-105" />
-                ) : <span className="text-xs text-neutral-400">Bild saknas</span>}
+                ) : <span className="text-xs text-neutral-600">Bild saknas</span>}
             </div>
 
             <div className="flex flex-col gap-1">
@@ -34,7 +34,7 @@ export function ProductCard({ product }: ProductCardProps) {
                         {product.title}
                     </h3>
                     <div className="flex shrink-0 items-baseline gap-2 whitespace-nowrap">
-                        {hasDiscount && compareAtPrice ? <span className="text-xs text-neutral-400 line-through">{formatMoney(compareAtPrice.amount, compareAtPrice.currencyCode)}</span> : null}
+                        {hasDiscount && compareAtPrice ? <span className="text-xs text-neutral-600 line-through">{formatMoney(compareAtPrice.amount, compareAtPrice.currencyCode)}</span> : null}
                         <span className="text-sm font-medium text-neutral-900">{formatMoney(price.amount, price.currencyCode)}</span>
                     </div>
                 </div>
