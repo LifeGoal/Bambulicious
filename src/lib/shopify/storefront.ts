@@ -1,4 +1,4 @@
-import type { CatalogQueryParams, FeaturedCategorySection, GraphQLResponse, PageInfo, ProductSpecification, RawProductNode, ShopInfo, StoreProduct } from "@/types/shopify";
+import type { CatalogQueryParams, FeaturedCategorySection, GraphQLResponse, PageInfo, ProductSpecification, RawCart, RawProductNode, ShopInfo, StoreCart, StoreProduct } from "@/types/shopify";
 
 function getStorefrontConfig() {
     const domain = (process.env.SHOPIFY_STORE_DOMAIN ?? "").replace(/^https?:\/\//, "").replace(/\/+$/, "").trim();
@@ -16,7 +16,7 @@ export async function shopifyStorefrontFetch<T>(query: string, variables?: Recor
         method: "POST",
         headers: { "Content-Type": "application/json", "Shopify-Storefront-Private-Token": privateToken },
         body: JSON.stringify({ query, variables }),
-        next: { revalidate },
+        ...(revalidate === 0 ? { cache: "no-store" as const } : { next: { revalidate } }),
     });
 
     if (!response.ok) {
@@ -262,4 +262,95 @@ export function formatMoney(amount: string, currencyCode: string): string {
     if (Number.isNaN(value)) return `0 ${currencyCode}`;
     const formatted = new Intl.NumberFormat("sv-SE", { maximumFractionDigits: value % 1 === 0 ? 0 : 2 }).format(value);
     return currencyCode === "SEK" ? `${formatted} kr` : `${formatted} ${currencyCode}`;
+}
+
+const CART_FIELDS_FRAGMENT = `
+    fragment CartFields on Cart {
+        id
+        checkoutUrl
+        totalQuantity
+        cost {
+            subtotalAmount { amount currencyCode }
+            totalAmount { amount currencyCode }
+        }
+        lines(first: 50) {
+            nodes {
+                id
+                quantity
+                cost { totalAmount { amount currencyCode } }
+                merchandise {
+                    ... on ProductVariant {
+                        id
+                        title
+                        price { amount currencyCode }
+                        image { url altText width height }
+                        product { id handle title vendor }
+                    }
+                }
+            }
+        }
+    }
+`;
+
+function mapCart(raw: RawCart): StoreCart {
+    return {
+        id: raw.id,
+        checkoutUrl: raw.checkoutUrl,
+        totalQuantity: raw.totalQuantity,
+        cost: raw.cost,
+        lines: raw.lines.nodes,
+    };
+}
+
+export async function getCart(cartId: string): Promise<StoreCart | null> {
+    const data = await shopifyStorefrontFetch<{ cart: RawCart | null }>(
+        `${CART_FIELDS_FRAGMENT} query GetCart($cartId: ID!) { cart(id: $cartId) { ...CartFields } }`,
+        { cartId },
+        0
+    );
+    return data.cart ? mapCart(data.cart) : null;
+}
+
+export async function createCart(lines: { merchandiseId: string; quantity: number }[] = []): Promise<StoreCart> {
+    const data = await shopifyStorefrontFetch<{ cartCreate: { cart: RawCart | null; userErrors: { message: string }[] } }>(
+        `${CART_FIELDS_FRAGMENT} mutation CartCreate($lines: [CartLineInput!]) { cartCreate(input: { lines: $lines }) { cart { ...CartFields } userErrors { message } } }`,
+        { lines },
+        0
+    );
+    if (data.cartCreate.userErrors.length) throw new Error(data.cartCreate.userErrors.map((e) => e.message).join(", "));
+    if (!data.cartCreate.cart) throw new Error("Kunde inte skapa varukorg.");
+    return mapCart(data.cartCreate.cart);
+}
+
+export async function addCartLines(cartId: string, lines: { merchandiseId: string; quantity: number }[]): Promise<StoreCart> {
+    const data = await shopifyStorefrontFetch<{ cartLinesAdd: { cart: RawCart | null; userErrors: { message: string }[] } }>(
+        `${CART_FIELDS_FRAGMENT} mutation CartLinesAdd($cartId: ID!, $lines: [CartLineInput!]!) { cartLinesAdd(cartId: $cartId, lines: $lines) { cart { ...CartFields } userErrors { message } } }`,
+        { cartId, lines },
+        0
+    );
+    if (data.cartLinesAdd.userErrors.length) throw new Error(data.cartLinesAdd.userErrors.map((e) => e.message).join(", "));
+    if (!data.cartLinesAdd.cart) throw new Error("Kunde inte lägga till i varukorgen.");
+    return mapCart(data.cartLinesAdd.cart);
+}
+
+export async function updateCartLines(cartId: string, lines: { id: string; quantity: number }[]): Promise<StoreCart> {
+    const data = await shopifyStorefrontFetch<{ cartLinesUpdate: { cart: RawCart | null; userErrors: { message: string }[] } }>(
+        `${CART_FIELDS_FRAGMENT} mutation CartLinesUpdate($cartId: ID!, $lines: [CartLineUpdateInput!]!) { cartLinesUpdate(cartId: $cartId, lines: $lines) { cart { ...CartFields } userErrors { message } } }`,
+        { cartId, lines },
+        0
+    );
+    if (data.cartLinesUpdate.userErrors.length) throw new Error(data.cartLinesUpdate.userErrors.map((e) => e.message).join(", "));
+    if (!data.cartLinesUpdate.cart) throw new Error("Kunde inte uppdatera varukorgen.");
+    return mapCart(data.cartLinesUpdate.cart);
+}
+
+export async function removeCartLines(cartId: string, lineIds: string[]): Promise<StoreCart> {
+    const data = await shopifyStorefrontFetch<{ cartLinesRemove: { cart: RawCart | null; userErrors: { message: string }[] } }>(
+        `${CART_FIELDS_FRAGMENT} mutation CartLinesRemove($cartId: ID!, $lineIds: [ID!]!) { cartLinesRemove(cartId: $cartId, lineIds: $lineIds) { cart { ...CartFields } userErrors { message } } }`,
+        { cartId, lineIds },
+        0
+    );
+    if (data.cartLinesRemove.userErrors.length) throw new Error(data.cartLinesRemove.userErrors.map((e) => e.message).join(", "));
+    if (!data.cartLinesRemove.cart) throw new Error("Kunde inte ta bort produkten.");
+    return mapCart(data.cartLinesRemove.cart);
 }

@@ -1,4 +1,4 @@
-import type { FeaturedCategorySection, PageInfo, ProductSpecification, ShopInfo, StoreProduct } from "./shopify";
+import type { FeaturedCategorySection, PageInfo, ProductSpecification, ShopInfo, StoreCart, StoreProduct } from "./shopify";
 
 export type SortOption = "default" | "price-asc" | "price-desc" | "title-asc";
 
@@ -86,4 +86,20 @@ export interface ProductSpecsProps {
 
 export interface ProductPageProps {
     params: Promise<{ handle: string }>;
+}
+
+export interface CartContextValue {
+    cart: StoreCart | null;
+    isOpen: boolean;
+    isBusy: boolean;
+    error: string | null;
+    openCart: () => void;
+    closeCart: () => void;
+    addItem: (merchandiseId: string, quantity?: number) => Promise<void>;
+    updateQuantity: (lineId: string, quantity: number) => Promise<void>;
+    removeItem: (lineId: string) => Promise<void>;
+}
+
+export interface CartProviderProps {
+    children: React.ReactNode;
 }

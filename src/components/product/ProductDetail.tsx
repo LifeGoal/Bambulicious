@@ -3,12 +3,14 @@
 import { useMemo, useState } from "react";
 import Image from "next/image";
 import { ChevronDown, Minus, Plus, RotateCcw, ShieldCheck, Truck } from "lucide-react";
+import { useCart } from "@/components/cart/CartProvider";
 import type { ProductDetailProps, ProductInfoItem } from "@/types/components";
 import type { ProductImage } from "@/types/shopify";
 import { formatMoney } from "@/lib/shopify/storefront";
 import { SafeHtml } from "@/components/ui/SafeHtml";
 
 export function ProductDetail({ product, shop }: ProductDetailProps) {
+    const { addItem, isBusy } = useCart();
     const initialVariant = product.variants.find((variant) => variant.availableForSale) ?? product.variants[0];
     const [selectedOptions, setSelectedOptions] = useState<Record<string, string>>(() => {
         const map: Record<string, string> = {};
@@ -79,7 +81,7 @@ export function ProductDetail({ product, shop }: ProductDetailProps) {
     return (
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-2 lg:gap-16">
             <div id="galleri" className="flex flex-col gap-4">
-                <div className="relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-3xl bg-[#F4F5F3] p-8 sm:p-12">
+                <div className="relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-3xl bg-neutral-100 p-8 sm:p-12">
                     {hasDiscount ? (
                         <span className="absolute top-4 left-4 z-10 rounded-full bg-neutral-900 px-3 py-1 text-xs font-medium text-white">
                             Rea
@@ -96,7 +98,7 @@ export function ProductDetail({ product, shop }: ProductDetailProps) {
                         {galleryImages.map((img) => {
                             const isActive = currentImage?.url === img.url;
                             return (
-                                <button key={img.url} type="button" onClick={() => setActiveImageUrl(img.url)} className={`flex aspect-square items-center justify-center overflow-hidden rounded-xl bg-[#F4F5F3] p-2 transition-all ${isActive ? "ring-2 ring-neutral-900" : "opacity-75 hover:opacity-100"}`}>
+                                <button key={img.url} type="button" onClick={() => setActiveImageUrl(img.url)} className={`flex aspect-square items-center justify-center overflow-hidden rounded-xl bg-neutral-100 p-2 transition-all ${isActive ? "ring-2 ring-neutral-900" : "opacity-75 hover:opacity-100"}`}>
                                     <Image src={img.url} alt={img.altText ?? product.title} width={img.width ?? 160} height={img.height ?? 160} loading="lazy" sizes="120px" className="size-full object-contain" />
                                 </button>
                             );
@@ -139,7 +141,7 @@ export function ProductDetail({ product, shop }: ProductDetailProps) {
                                     {option.values.map((value) => {
                                         const isSelected = selectedOptions[option.name] === value;
                                         return (
-                                            <button key={value} type="button" onClick={() => handleSelectOption(option.name, value)} className={`rounded-lg px-4 py-2 text-sm transition-colors ${isSelected ? "bg-neutral-900 font-medium text-white" : "bg-[#F4F5F3] text-neutral-800 hover:bg-neutral-200"}`}>
+                                            <button key={value} type="button" onClick={() => handleSelectOption(option.name, value)} className={`rounded-lg px-4 py-2 text-sm transition-colors ${isSelected ? "bg-neutral-900 font-medium text-white" : "bg-neutral-100 text-neutral-800 hover:bg-neutral-200"}`}>
                                                 {value}
                                             </button>
                                         );
@@ -151,7 +153,7 @@ export function ProductDetail({ product, shop }: ProductDetailProps) {
                 ) : null}
 
                 <div className="flex items-stretch gap-3 pt-2">
-                    <div className="flex items-center gap-1 rounded-xl bg-[#F4F5F3] px-2">
+                    <div className="flex items-center gap-1 rounded-xl bg-neutral-100 px-2">
                         <button type="button" onClick={() => setQuantity((q) => Math.max(1, q - 1))} aria-label="Minska antal" className="flex size-9 items-center justify-center rounded-lg text-neutral-700 transition-colors hover:bg-neutral-200">
                             <Minus className="size-4" strokeWidth={1.5} />
                         </button>
@@ -161,8 +163,13 @@ export function ProductDetail({ product, shop }: ProductDetailProps) {
                         </button>
                     </div>
 
-                    <button type="button" disabled={!isAvailable} className="flex flex-1 items-center justify-between gap-4 rounded-xl bg-neutral-900 px-6 py-3.5 text-sm font-medium text-white transition-colors hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-40">
-                        <span>{isAvailable ? "Lägg i varukorg" : "Slut i lager"}</span>
+                    <button
+                        type="button"
+                        disabled={!isAvailable || !activeVariant || isBusy}
+                        onClick={() => activeVariant && addItem(activeVariant.id, quantity)}
+                        className="flex flex-1 items-center justify-between gap-4 rounded-xl bg-neutral-900 px-6 py-3.5 text-sm font-medium text-white transition-colors hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                        <span>{isBusy ? "Lägger till..." : isAvailable ? "Lägg i varukorg" : "Slut i lager"}</span>
                         <span className="whitespace-nowrap">{totalPriceLabel}</span>
                     </button>
                 </div>
@@ -170,7 +177,7 @@ export function ProductDetail({ product, shop }: ProductDetailProps) {
                 {displayTags.length > 0 ? (
                     <div className="flex flex-wrap gap-2">
                         {displayTags.map((tag) => (
-                            <span key={tag} className="rounded-full bg-[#F4F5F3] px-3 py-1 text-xs text-neutral-600">
+                            <span key={tag} className="rounded-full bg-neutral-100 px-3 py-1 text-xs text-neutral-600">
                                 {tag}
                             </span>
                         ))}

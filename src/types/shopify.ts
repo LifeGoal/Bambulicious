@@ -62,6 +62,35 @@ export interface ShopInfo {
     refundPolicy?: ShopPolicy | null;
 }
 
+export interface CartLine {
+    id: string;
+    quantity: number;
+    cost: { totalAmount: Money };
+    merchandise: {
+        id: string;
+        title: string;
+        price: Money;
+        image: ProductImage | null;
+        product: { id: string; handle: string; title: string; vendor: string };
+    };
+}
+
+export interface StoreCart {
+    id: string;
+    checkoutUrl: string;
+    totalQuantity: number;
+    cost: { subtotalAmount: Money; totalAmount: Money };
+    lines: CartLine[];
+}
+
+export interface RawCart {
+    id: string;
+    checkoutUrl: string;
+    totalQuantity: number;
+    cost: { subtotalAmount: Money; totalAmount: Money };
+    lines: { nodes: CartLine[] };
+}
+
 export interface FeaturedCategorySection {
     category: string;
     products: StoreProduct[];

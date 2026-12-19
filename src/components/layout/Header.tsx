@@ -4,10 +4,12 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, Search, ShoppingBag, User, X } from "lucide-react";
+import { useCart } from "@/components/cart/CartProvider";
 import type { HeaderProps } from "@/types/components";
 
 export function Header({ shopName, categories, solid = false }: HeaderProps) {
     const pathname = usePathname();
+    const { cart, openCart } = useCart();
     const [scrolled, setScrolled] = useState(false);
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -54,8 +56,9 @@ export function Header({ shopName, categories, solid = false }: HeaderProps) {
                         <Link href="/admin" aria-label="Adminkonto" className="p-1.5 transition-opacity hover:opacity-70">
                             <User className="size-5" strokeWidth={2} />
                         </Link>
-                        <button type="button" aria-label="Varukorg" className="p-1.5 transition-opacity hover:opacity-70">
+                        <button type="button" onClick={openCart} aria-label="Öppna varukorg" className="flex items-center gap-1.5 p-1.5 transition-opacity hover:opacity-70">
                             <ShoppingBag className="size-5" strokeWidth={2} />
+                            {cart && cart.totalQuantity > 0 ? <span className="text-xs font-medium">{cart.totalQuantity}</span> : null}
                         </button>
                     </div>
                 </div>

@@ -4,6 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Box, ChevronDown, Images } from "lucide-react";
+import { useCart } from "@/components/cart/CartProvider";
 import type { HeroProps } from "@/types/components";
 import type { StoreProduct } from "@/types/shopify";
 
@@ -32,6 +33,7 @@ function extractFeatureTags(product: StoreProduct, dimensionTag: string | null):
 }
 
 export function Hero({ products }: HeroProps) {
+    const { addItem, isBusy } = useCart();
     const [selectedIndex, setSelectedIndex] = useState(0);
     const [selectorOpen, setSelectorOpen] = useState(false);
     const activeProduct = products[selectedIndex] ?? null;
@@ -146,8 +148,8 @@ export function Hero({ products }: HeroProps) {
                                 ) : null}
                             </button>
 
-                            <button type="button" className="flex shrink-0 items-center justify-between gap-5 whitespace-nowrap rounded-lg bg-neutral-900 px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-neutral-800">
-                                <span>Lägg i varukorg</span>
+                            <button type="button" disabled={!activeVariant || !activeProduct.availableForSale || isBusy} onClick={() => activeVariant && addItem(activeVariant.id, 1)} className="flex shrink-0 items-center justify-between gap-5 whitespace-nowrap rounded-lg bg-neutral-900 px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-50">
+                                <span>{isBusy ? "Lägger till..." : activeProduct.availableForSale ? "Lägg i varukorg" : "Slut i lager"}</span>
                                 <span>{priceLabel}</span>
                             </button>
                         </div>

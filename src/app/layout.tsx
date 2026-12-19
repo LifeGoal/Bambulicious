@@ -3,6 +3,8 @@ import { Outfit, Plus_Jakarta_Sans } from "next/font/google";
 import { GoogleTagManager } from "@next/third-parties/google";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
+import { CartProvider } from "@/components/cart/CartProvider";
+import { CartDrawer } from "@/components/cart/CartDrawer";
 import { getShopAndCategories } from "@/lib/shopify/storefront";
 import type { ShopInfo } from "@/types/shopify";
 import "./globals.css";
@@ -45,9 +47,12 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <html lang="sv" className={`${outfit.variable} ${plusJakarta.variable}`}>
             {gtmId ? <GoogleTagManager gtmId={gtmId} /> : null}
             <body className="flex flex-col min-h-screen bg-white text-neutral-900 antialiased">
-                <Header shopName={shop.name} categories={categories} />
-                <main className="flex flex-1 flex-col">{children}</main>
-                <Footer shopName={shop.name} categories={categories} />
+                <CartProvider>
+                    <Header shopName={shop.name} categories={categories} />
+                    <main className="flex flex-1 flex-col">{children}</main>
+                    <Footer shopName={shop.name} categories={categories} />
+                    <CartDrawer />
+                </CartProvider>
             </body>
         </html>
     );
