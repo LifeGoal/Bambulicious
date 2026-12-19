@@ -2,10 +2,12 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Menu, Search, ShoppingBag, User, X } from "lucide-react";
 import type { HeaderProps } from "@/types/components";
 
 export function Header({ shopName, categories, solid = false }: HeaderProps) {
+    const pathname = usePathname();
     const [scrolled, setScrolled] = useState(false);
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -16,7 +18,9 @@ export function Header({ shopName, categories, solid = false }: HeaderProps) {
         return () => window.removeEventListener("scroll", handleScroll);
     }, []);
 
-    const isSolid = solid || scrolled || mobileMenuOpen;
+    if (pathname.startsWith("/admin")) return null;
+
+    const isSolid = solid || pathname !== "/" || scrolled || mobileMenuOpen;
     const navCategories = categories.slice(0, 3);
 
     return (

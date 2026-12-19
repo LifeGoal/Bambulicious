@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
-import { Header } from "@/components/layout/Header";
-import { Footer } from "@/components/layout/Footer";
 import { ProductCatalog } from "@/components/catalog/ProductCatalog";
 import { getCatalogPageData } from "@/lib/shopify/storefront";
 import type { ProductsPageProps, SortOption } from "@/types/components";
-import type { PageInfo, ShopInfo, StoreProduct } from "@/types/shopify";
+import type { PageInfo, StoreProduct } from "@/types/shopify";
 
 const VALID_SORTS: SortOption[] = ["default", "price-asc", "price-desc", "title-asc"];
 
@@ -22,7 +20,6 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
     const parsedPage = Number.parseInt(params.sida ?? "1", 10);
     const currentPage = Number.isFinite(parsedPage) && parsedPage > 0 ? parsedPage : 1;
 
-    let shop: ShopInfo = { name: "Bambulicious", description: null };
     let categories: string[] = [];
     let vendors: string[] = [];
     let products: StoreProduct[] = [];
@@ -38,7 +35,6 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
             after: params.after || undefined,
             before: params.before || undefined,
         });
-        shop = data.shop;
         categories = data.categories;
         vendors = data.vendors;
         products = data.products;
@@ -48,24 +44,20 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
     }
 
     return (
-        <div className="flex min-h-screen flex-col bg-white">
-            <Header shopName={shop.name} categories={categories} solid />
-            <main className="flex flex-1 flex-col pt-16">
-                <ProductCatalog
-                    products={products}
-                    categories={categories}
-                    vendors={vendors}
-                    pageInfo={pageInfo}
-                    currentPage={currentPage}
-                    pageSize={20}
-                    selectedCategory={selectedCategory}
-                    selectedVendor={selectedVendor}
-                    searchQuery={searchQuery}
-                    sortBy={sortBy}
-                    autoFocusSearch={params.sok === "1"}
-                />
-            </main>
-            <Footer shopName={shop.name} categories={categories} />
+        <div className="flex flex-1 flex-col pt-16">
+            <ProductCatalog
+                products={products}
+                categories={categories}
+                vendors={vendors}
+                pageInfo={pageInfo}
+                currentPage={currentPage}
+                pageSize={20}
+                selectedCategory={selectedCategory}
+                selectedVendor={selectedVendor}
+                searchQuery={searchQuery}
+                sortBy={sortBy}
+                autoFocusSearch={params.sok === "1"}
+            />
         </div>
     );
 }

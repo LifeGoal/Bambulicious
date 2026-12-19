@@ -24,9 +24,7 @@ export function ProductCard({ product }: ProductCardProps) {
                     </span>
                 ) : null}
                 {image ? (
-                    <div className="relative size-full transition-transform duration-500 ease-out group-hover:scale-105">
-                        <Image src={image.url} alt={image.altText ?? product.title} fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw" className="object-contain" />
-                    </div>
+                    <Image src={image.url} alt={image.altText ?? product.title} width={image.width ?? 1000} height={image.height ?? 1000} loading="lazy" sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw" className="size-full object-contain transition-transform duration-500 ease-out group-hover:scale-105" />
                 ) : <span className="text-xs text-neutral-400">Bild saknas</span>}
             </div>
 

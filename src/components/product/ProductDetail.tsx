@@ -6,6 +6,7 @@ import { ChevronDown, Minus, Plus, RotateCcw, ShieldCheck, Truck } from "lucide-
 import type { ProductDetailProps, ProductInfoItem } from "@/types/components";
 import type { ProductImage } from "@/types/shopify";
 import { formatMoney } from "@/lib/shopify/storefront";
+import { SafeHtml } from "@/components/ui/SafeHtml";
 
 export function ProductDetail({ product, shop }: ProductDetailProps) {
     const initialVariant = product.variants.find((variant) => variant.availableForSale) ?? product.variants[0];
@@ -86,9 +87,7 @@ export function ProductDetail({ product, shop }: ProductDetailProps) {
                     ) : null}
 
                     {currentImage ? (
-                        <div className="relative size-full">
-                            <Image src={currentImage.url} alt={currentImage.altText ?? product.title} fill priority loading="eager" sizes="(max-width: 1024px) 100vw, 50vw" className="object-contain" />
-                        </div>
+                        <Image src={currentImage.url} alt={currentImage.altText ?? product.title} width={currentImage.width ?? 1000} height={currentImage.height ?? 1000} priority loading="eager" sizes="(max-width: 1024px) 100vw, 50vw" className="size-full object-contain" />
                     ) : <span className="text-sm text-neutral-400">Bild saknas</span>}
                 </div>
 
@@ -97,10 +96,8 @@ export function ProductDetail({ product, shop }: ProductDetailProps) {
                         {galleryImages.map((img) => {
                             const isActive = currentImage?.url === img.url;
                             return (
-                                <button key={img.url} type="button" onClick={() => setActiveImageUrl(img.url)} className={`relative aspect-square overflow-hidden rounded-xl bg-[#F4F5F3] p-2 transition-all ${isActive ? "ring-2 ring-neutral-900" : "opacity-75 hover:opacity-100"}`}>
-                                    <div className="relative size-full">
-                                        <Image src={img.url} alt={img.altText ?? product.title} fill loading="lazy" sizes="120px" className="object-contain" />
-                                    </div>
+                                <button key={img.url} type="button" onClick={() => setActiveImageUrl(img.url)} className={`flex aspect-square items-center justify-center overflow-hidden rounded-xl bg-[#F4F5F3] p-2 transition-all ${isActive ? "ring-2 ring-neutral-900" : "opacity-75 hover:opacity-100"}`}>
+                                    <Image src={img.url} alt={img.altText ?? product.title} width={img.width ?? 160} height={img.height ?? 160} loading="lazy" sizes="120px" className="size-full object-contain" />
                                 </button>
                             );
                         })}
@@ -195,7 +192,7 @@ export function ProductDetail({ product, shop }: ProductDetailProps) {
                                 </button>
                                 {isOpen ? (
                                     item.isHtml ? (
-                                        <div className="pb-4 pl-7 text-sm leading-relaxed text-neutral-600" dangerouslySetInnerHTML={{ __html: item.body }} />
+                                        <SafeHtml html={item.body} className="flex flex-col gap-2 pb-4 pl-7 text-sm leading-relaxed text-neutral-600" />
                                     ) : (
                                         <p className="pb-4 pl-7 text-sm leading-relaxed text-neutral-600">{item.body}</p>
                                     )

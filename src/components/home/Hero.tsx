@@ -73,8 +73,8 @@ export function Hero({ products }: HeroProps) {
 
                         <div className="order-1 flex items-center justify-center lg:order-2">
                             {activeImage ? (
-                                <div className="relative aspect-square w-full max-w-xs sm:max-w-sm">
-                                    <Image src={activeImage.url} alt={activeImage.altText ?? activeProduct.title} fill priority sizes="(max-width: 1024px) 320px, 384px" className="object-contain mix-blend-multiply" />
+                                <div className="flex aspect-square w-full max-w-xs items-center justify-center sm:max-w-sm">
+                                    <Image src={activeImage.url} alt={activeImage.altText ?? activeProduct.title} width={activeImage.width ?? 1000} height={activeImage.height ?? 1000} priority loading="eager" sizes="(max-width: 1024px) 320px, 384px" className="size-full object-contain mix-blend-multiply" />
                                 </div>
                             ) : null}
                         </div>
@@ -113,8 +113,8 @@ export function Hero({ products }: HeroProps) {
                                             <button key={product.id} type="button" onClick={() => { setSelectedIndex(index); setSelectorOpen(false); }} className={`flex items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm transition-colors ${isSelected ? "bg-neutral-100 font-medium text-neutral-900" : "text-neutral-700 hover:bg-neutral-50"}`}>
                                                 <div className="flex min-w-0 items-center gap-3">
                                                     {thumb ? (
-                                                        <div className="relative size-8 shrink-0 overflow-hidden rounded-md bg-neutral-50">
-                                                            <Image src={thumb} alt={product.title} fill sizes="32px" className="object-contain p-0.5" />
+                                                        <div className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-md bg-neutral-50">
+                                                            <Image src={thumb} alt={product.title} width={32} height={32} loading="lazy" className="size-full object-contain p-0.5" />
                                                         </div>
                                                     ) : null}
                                                     <span className="truncate">{product.title}</span>

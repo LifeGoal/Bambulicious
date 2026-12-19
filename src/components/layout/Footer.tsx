@@ -1,7 +1,13 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import type { FooterProps } from "@/types/components";
 
 export function Footer({ shopName, categories }: FooterProps) {
+    const pathname = usePathname();
+    if (pathname.startsWith("/admin")) return null;
+
     const year = new Date().getFullYear();
 
     return (
@@ -34,7 +40,7 @@ export function Footer({ shopName, categories }: FooterProps) {
                     </div>
 
                     <div className="flex flex-col gap-4">
-                        <h3 className="font-display text-sm font-medium tracking-wider uppercase ">
+                        <h3 className="font-display text-sm font-medium tracking-wider uppercase">
                             Kundservice
                         </h3>
                         <ul className="flex flex-col gap-2.5 text-sm text-white/85">

@@ -69,6 +69,17 @@ export interface ProductDescriptionProps {
     description: string;
 }
 
+export interface SafeHtmlProps {
+    html: string;
+    className?: string;
+}
+
+export interface SafeHtmlBlock {
+    type: "heading" | "paragraph" | "list";
+    text?: string;
+    items?: string[];
+}
+
 export interface ProductSpecsProps {
     specifications: ProductSpecification[];
 }
