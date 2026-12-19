@@ -17,7 +17,7 @@ export function ProductCard({ product }: ProductCardProps) {
 
     return (
         <Link href={`/products/${product.handle}`} className="group flex flex-col gap-4">
-            <div className="relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-2xl bg-[#F4F5F3] p-8 transition-colors duration-300 group-hover:bg-[#ECEEEB]">
+            <div className="relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-2xl bg-neutral-100 p-8 transition-colors duration-300 group-hover:bg-neutral-200/70">
                 {hasDiscount ? (
                     <span className="absolute top-3 left-3 z-10 rounded-full bg-neutral-900 px-2.5 py-1 text-xs font-medium text-white">
                         Rea

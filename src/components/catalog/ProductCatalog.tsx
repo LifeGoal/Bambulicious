@@ -68,7 +68,7 @@ export function ProductCatalog({ products, categories, vendors, pageInfo, curren
                     </div>
 
                     <div className="flex flex-wrap items-center gap-3">
-                        <form onSubmit={(e) => { e.preventDefault(); navigate({ q: searchInput }); }} className="flex flex-1 items-center gap-2 rounded-lg bg-[#F4F5F3] px-3 py-2 text-sm text-neutral-900 sm:flex-initial">
+                        <form onSubmit={(e) => { e.preventDefault(); navigate({ q: searchInput }); }} className="flex flex-1 items-center gap-2 rounded-lg bg-neutral-100 px-3 py-2 text-sm text-neutral-900 sm:flex-initial">
                             <Search className="size-4 shrink-0 text-neutral-600" strokeWidth={1.5} />
                             <input id="katalog-sok" type="search" value={searchInput} onChange={(e) => setSearchInput(e.target.value)} placeholder="Sök skrivare, filament..." className="w-full bg-transparent text-sm text-neutral-900 placeholder:text-neutral-600 focus:outline-none sm:w-52" />
                             {searchInput ? (
@@ -78,7 +78,7 @@ export function ProductCatalog({ products, categories, vendors, pageInfo, curren
                             ) : null}
                         </form>
 
-                        <select aria-label="Sortera produkter" value={sortBy} onChange={(e) => navigate({ sort: e.target.value as SortOption })} className="rounded-lg bg-[#F4F5F3] px-3 py-2 text-sm text-neutral-700 focus:outline-none">
+                        <select aria-label="Sortera produkter" value={sortBy} onChange={(e) => navigate({ sort: e.target.value as SortOption })} className="rounded-lg bg-neutral-100 px-3 py-2 text-sm text-neutral-700 focus:outline-none">
                             <option value="default">Standard</option>
                             <option value="price-asc">Pris: Lägst först</option>
                             <option value="price-desc">Pris: Högst först</option>
@@ -92,7 +92,7 @@ export function ProductCatalog({ products, categories, vendors, pageInfo, curren
                         {[ALL_CATEGORY, ...categories].map((category) => {
                             const isActive = activeCategoryLabel === category;
                             return (
-                                <button key={category} type="button" role="tab" aria-selected={isActive} onClick={() => navigate({ kategori: category === ALL_CATEGORY ? "" : category })} className={`rounded-full px-4 py-1.5 text-sm transition-colors ${isActive ? "bg-neutral-900 text-white" : "bg-[#F4F5F3] text-neutral-700 hover:bg-neutral-200"}`}>
+                                <button key={category} type="button" role="tab" aria-selected={isActive} onClick={() => navigate({ kategori: category === ALL_CATEGORY ? "" : category })} className={`rounded-full px-4 py-1.5 text-sm transition-colors ${isActive ? "bg-neutral-900 text-white" : "bg-neutral-100 text-neutral-700 hover:bg-neutral-200"}`}>
                                     {category}
                                 </button>
                             );
@@ -100,7 +100,7 @@ export function ProductCatalog({ products, categories, vendors, pageInfo, curren
                     </div>
 
                     {vendors.length > 1 ? (
-                        <select aria-label="Filtrera på märke" value={activeVendorLabel} onChange={(e) => navigate({ marke: e.target.value === ALL_VENDOR ? "" : e.target.value })} className="rounded-lg bg-[#F4F5F3] px-3 py-2 text-sm text-neutral-700 focus:outline-none">
+                        <select aria-label="Filtrera på märke" value={activeVendorLabel} onChange={(e) => navigate({ marke: e.target.value === ALL_VENDOR ? "" : e.target.value })} className="rounded-lg bg-neutral-100 px-3 py-2 text-sm text-neutral-700 focus:outline-none">
                             <option value={ALL_VENDOR}>{ALL_VENDOR}</option>
                             {vendors.map((vendor) => <option key={vendor} value={vendor}>{vendor}</option>)}
                         </select>
@@ -113,7 +113,7 @@ export function ProductCatalog({ products, categories, vendors, pageInfo, curren
                     {products.map((product) => <ProductCard key={product.id} product={product} />)}
                 </div>
             ) : (
-                <div className="flex flex-col items-center justify-center gap-4 rounded-2xl bg-[#F4F5F3] px-6 py-16 text-center">
+                <div className="flex flex-col items-center justify-center gap-4 rounded-2xl bg-neutral-100 px-6 py-16 text-center">
                     <p className="text-sm text-neutral-600">Inga produkter matchade ditt urval.</p>
                     {hasActiveFilters ? (
                         <button type="button" onClick={() => { setSearchInput(""); router.push("/products"); }} className="rounded-lg bg-neutral-900 px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-neutral-800">
@@ -125,14 +125,14 @@ export function ProductCatalog({ products, categories, vendors, pageInfo, curren
 
             {showPagination ? (
                 <nav aria-label="Sidnavigering" className="flex items-center justify-between gap-4 border-t border-neutral-200 pt-8">
-                    <button type="button" disabled={!pageInfo.hasPreviousPage || !pageInfo.startCursor} onClick={() => pageInfo.startCursor && navigate({ before: pageInfo.startCursor, sida: Math.max(1, currentPage - 1) })} className="flex items-center gap-2 rounded-lg bg-[#F4F5F3] px-4 py-2.5 text-sm font-medium text-neutral-900 transition-colors hover:bg-neutral-200 disabled:cursor-not-allowed disabled:opacity-40">
+                    <button type="button" disabled={!pageInfo.hasPreviousPage || !pageInfo.startCursor} onClick={() => pageInfo.startCursor && navigate({ before: pageInfo.startCursor, sida: Math.max(1, currentPage - 1) })} className="flex items-center gap-2 rounded-lg bg-neutral-100 px-4 py-2.5 text-sm font-medium text-neutral-900 transition-colors hover:bg-neutral-200 disabled:cursor-not-allowed disabled:opacity-40">
                         <ChevronLeft className="size-4" strokeWidth={1.5} />
                         <span>Föregående</span>
                     </button>
 
                     <span className="text-sm text-neutral-500">Sida {currentPage}</span>
 
-                    <button type="button" disabled={!pageInfo.hasNextPage || !pageInfo.endCursor} onClick={() => pageInfo.endCursor && navigate({ after: pageInfo.endCursor, sida: currentPage + 1 })} className="flex items-center gap-2 rounded-lg bg-[#F4F5F3] px-4 py-2.5 text-sm font-medium text-neutral-900 transition-colors hover:bg-neutral-200 disabled:cursor-not-allowed disabled:opacity-40">
+                    <button type="button" disabled={!pageInfo.hasNextPage || !pageInfo.endCursor} onClick={() => pageInfo.endCursor && navigate({ after: pageInfo.endCursor, sida: currentPage + 1 })} className="flex items-center gap-2 rounded-lg bg-neutral-100 px-4 py-2.5 text-sm font-medium text-neutral-900 transition-colors hover:bg-neutral-200 disabled:cursor-not-allowed disabled:opacity-40">
                         <span>Nästa</span>
                         <ChevronRight className="size-4" strokeWidth={1.5} />
                     </button>
