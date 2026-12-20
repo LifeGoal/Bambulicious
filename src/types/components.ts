@@ -1,11 +1,14 @@
 import type { FeaturedCategorySection, PageInfo, ProductSpecification, ShopInfo, StoreCart, StoreProduct } from "./shopify";
+import type { SessionUser } from "./db";
 
 export type SortOption = "default" | "price-asc" | "price-desc" | "title-asc";
+export type AuthMode = "login" | "register";
 
 export interface HeaderProps {
     shopName: string;
     categories: string[];
     solid?: boolean;
+    user?: SessionUser | null;
 }
 
 export interface FooterProps {
@@ -102,4 +105,12 @@ export interface CartContextValue {
 
 export interface CartProviderProps {
     children: React.ReactNode;
+}
+
+export interface AuthFormProps {
+    mode: AuthMode;
+}
+
+export interface ProfileOverviewProps {
+    user: SessionUser;
 }

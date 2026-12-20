@@ -6,7 +6,9 @@ import { Footer } from "@/components/layout/Footer";
 import { CartProvider } from "@/components/cart/CartProvider";
 import { CartDrawer } from "@/components/cart/CartDrawer";
 import { getShopAndCategories } from "@/lib/shopify/storefront";
+import { getCurrentUser } from "@/lib/auth";
 import type { ShopInfo } from "@/types/shopify";
+import type { SessionUser } from "@/types/db";
 import "./globals.css";
 
 const outfit = Outfit({
@@ -34,11 +36,13 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     const gtmId = process.env.NEXT_PUBLIC_GTM_ID;
     let shop: ShopInfo = { name: "Bambulicious", description: null };
     let categories: string[] = [];
+    let currentUser: SessionUser | null = null;
 
     try {
-        const data = await getShopAndCategories();
-        shop = data.shop;
-        categories = data.categories;
+        const [storeData, user] = await Promise.all([getShopAndCategories(), getCurrentUser()]);
+        shop = storeData.shop;
+        categories = storeData.categories;
+        currentUser = user;
     } catch (error) {
         console.error("Kunde inte hämta butiksinfo från Shopify:", error);
     }
@@ -48,7 +52,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
             {gtmId ? <GoogleTagManager gtmId={gtmId} /> : null}
             <body className="flex flex-col min-h-screen bg-white text-neutral-900 antialiased">
                 <CartProvider>
-                    <Header shopName={shop.name} categories={categories} />
+                    <Header shopName={shop.name} categories={categories} user={currentUser} />
                     <main className="flex flex-1 flex-col">{children}</main>
                     <Footer shopName={shop.name} categories={categories} />
                     <CartDrawer />
