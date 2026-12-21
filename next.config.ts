@@ -4,11 +4,12 @@ const isDev = process.env.NODE_ENV !== "production";
 
 const cspDirectives = [
     "default-src 'self'",
-    `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} https://www.googletagmanager.com https://www.google-analytics.com https://region1.google-analytics.com`,
-    "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: blob: https://cdn.shopify.com https://*.shopify.com https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com",
+    `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} https://www.googletagmanager.com https://*.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com`,
+    "style-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://fonts.googleapis.com",
+    "img-src 'self' data: blob: https://cdn.shopify.com https://*.shopify.com https://www.googletagmanager.com https://*.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://*.g.doubleclick.net https://www.google.com https://www.google.se",
     "font-src 'self' data: https://fonts.gstatic.com",
-    "connect-src 'self' https://*.myshopify.com https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://region1.google-analytics.com",
+    "connect-src 'self' https://*.myshopify.com https://www.googletagmanager.com https://*.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://*.g.doubleclick.net https://www.google.com https://www.google.se",
+    "frame-src 'self' https://www.googletagmanager.com",
     "frame-ancestors 'none'",
     "base-uri 'self'",
     "form-action 'self' https://*.myshopify.com https://shop.app",
