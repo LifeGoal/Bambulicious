@@ -1,5 +1,6 @@
 import type { AdminOrderSummary, CustomerOrder, FeaturedCategorySection, PageInfo, ProductSpecification, ShopInfo, StoreCart, StoreProduct } from "./shopify";
 import type { AdminUserRow, SessionUser } from "./db";
+import type { BatchProduct } from "./batch";
 
 export type SortOption = "default" | "price-asc" | "price-desc" | "title-asc";
 export type AuthMode = "login" | "register";
@@ -145,4 +146,11 @@ export interface AdminUsersManagerProps {
 
 export interface AdminUserRouteContext {
     params: Promise<{ id: string }>;
+}
+
+export interface BatchStudioProps {
+    initialProducts: BatchProduct[];
+    categories: string[];
+    vendors: string[];
+    locationName: string | null;
 }

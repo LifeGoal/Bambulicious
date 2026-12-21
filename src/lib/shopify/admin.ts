@@ -1,4 +1,5 @@
 import type { AdminInventoryOverview, AdminOrderSummary, AdminOrdersResult, AdminTokenCache, CustomerOrder, CustomerOrdersResult, GraphQLResponse, Money, RawAdminFullOrderNode, RawAdminOrderNode, RawAdminProductNode } from "@/types/shopify";
+import type { BatchCatalogData, BatchProduct, RawAdminBatchProductNode } from "@/types/batch";
 
 let cachedToken: AdminTokenCache | null = null;
 
@@ -267,4 +268,153 @@ export async function getAdminInventoryOverview(): Promise<AdminInventoryOvervie
     const lowStockProducts = products.filter((p) => p.totalInventory <= 5).slice(0, 8);
 
     return { totalProducts: products.length, outOfStockCount, lowStockProducts };
+}
+
+const ADMIN_BATCH_CATALOG_QUERY = `
+    query GetAdminBatchCatalog($first: Int!) {
+        locations(first: 5) {
+            nodes { id name isActive }
+        }
+        products(first: $first, sortKey: TITLE) {
+            nodes {
+                id
+                handle
+                title
+                vendor
+                productType
+                tags
+                status
+                totalInventory
+                featuredImage { url altText width height }
+                variants(first: 50) {
+                    nodes {
+                        id
+                        title
+                        price
+                        compareAtPrice
+                        inventoryQuantity
+                        inventoryItem { id tracked }
+                    }
+                }
+            }
+        }
+    }
+`;
+
+const PRODUCT_VARIANTS_BULK_UPDATE_MUTATION = `
+    mutation BulkUpdateVariantPrices($productId: ID!, $variants: [ProductVariantsBulkInput!]!) {
+        productVariantsBulkUpdate(productId: $productId, variants: $variants, allowPartialUpdates: true) {
+            productVariants { id price compareAtPrice }
+            userErrors { field message }
+        }
+    }
+`;
+
+const INVENTORY_SET_QUANTITIES_MUTATION = `
+    mutation SetBatchInventoryQuantities($input: InventorySetQuantitiesInput!) {
+        inventorySetQuantities(input: $input) {
+            inventoryAdjustmentGroup { reason }
+            userErrors { field message }
+        }
+    }
+`;
+
+const PRODUCT_METADATA_UPDATE_MUTATION = `
+    mutation UpdateBatchProductMetadata($product: ProductUpdateInput!) {
+        productUpdate(product: $product) {
+            product { id productType tags }
+            userErrors { field message }
+        }
+    }
+`;
+
+export async function getAdminBatchCatalog(): Promise<BatchCatalogData> {
+    const data = await shopifyAdminFetch<{ locations: { nodes: { id: string; name: string; isActive: boolean }[] }; products: { nodes: RawAdminBatchProductNode[] }; }>(ADMIN_BATCH_CATALOG_QUERY, { first: 250 });
+
+    const activeLocation = data.locations.nodes.find((loc) => loc.isActive) ?? data.locations.nodes[0] ?? null;
+
+    const products: BatchProduct[] = data.products.nodes.map((node) => ({
+        id: node.id,
+        handle: node.handle,
+        title: node.title,
+        vendor: node.vendor,
+        productType: node.productType,
+        tags: node.tags ?? [],
+        status: node.status,
+        totalInventory: node.totalInventory,
+        featuredImage: node.featuredImage,
+        variants: node.variants.nodes.map((v) => ({
+            id: v.id,
+            title: v.title,
+            price: v.price,
+            compareAtPrice: v.compareAtPrice,
+            inventoryQuantity: v.inventoryQuantity ?? 0,
+            inventoryItemId: v.inventoryItem?.id ?? null,
+            tracked: v.inventoryItem?.tracked ?? false,
+        })),
+    }));
+
+    const categories = Array.from(new Set(products.map((p) => p.productType).filter(Boolean))).sort((a, b) => a.localeCompare(b, "sv"));
+    const vendors = Array.from(new Set(products.map((p) => p.vendor).filter(Boolean))).sort((a, b) => a.localeCompare(b, "sv"));
+
+    return {
+        products,
+        categories,
+        vendors,
+        locationId: activeLocation?.id ?? null,
+        locationName: activeLocation?.name ?? null,
+    };
+}
+
+export async function bulkUpdateVariantPrices(
+    productId: string,
+    variants: { id: string; price: string; compareAtPrice: string | null }[]
+): Promise<{ ok: boolean; error?: string }> {
+    try {
+        const data = await shopifyAdminFetch<{ productVariantsBulkUpdate: { userErrors: { message: string }[] } }>(PRODUCT_VARIANTS_BULK_UPDATE_MUTATION, { productId, variants });
+        if (data.productVariantsBulkUpdate.userErrors.length > 0) return { ok: false, error: data.productVariantsBulkUpdate.userErrors.map((e) => e.message).join(", ") };
+        return { ok: true };
+    } catch (err) {
+        return { ok: false, error: err instanceof Error ? err.message : "Kunde inte uppdatera variantpriser." };
+    }
+}
+
+export async function setInventoryQuantities(
+    locationId: string,
+    quantities: { inventoryItemId: string; quantity: number }[]
+): Promise<{ ok: boolean; error?: string }> {
+    try {
+        const data = await shopifyAdminFetch<{ inventorySetQuantities: { userErrors: { message: string }[] } }>(
+            INVENTORY_SET_QUANTITIES_MUTATION,
+            {
+                input: {
+                    name: "available",
+                    reason: "correction",
+                    quantities: quantities.map((item) => ({
+                        inventoryItemId: item.inventoryItemId,
+                        locationId,
+                        quantity: Math.max(0, Math.round(item.quantity)),
+                        changeFromQuantity: null,
+                    })),
+                },
+            }
+        );
+        if (data.inventorySetQuantities.userErrors.length > 0) return { ok: false, error: data.inventorySetQuantities.userErrors.map((e) => e.message).join(", ") };
+        return { ok: true };
+    } catch (err) {
+        return { ok: false, error: err instanceof Error ? err.message : "Kunde inte uppdatera lagersaldo." };
+    }
+}
+
+export async function updateProductMetadata(
+    productId: string,
+    input: { productType?: string; tags?: string[] }
+): Promise<{ ok: boolean; error?: string }> {
+    try {
+        const data = await shopifyAdminFetch<{ productUpdate: { userErrors: { message: string }[] } }>(PRODUCT_METADATA_UPDATE_MUTATION, { product: { id: productId, ...input } });
+        if (data.productUpdate.userErrors.length > 0) return { ok: false, error: data.productUpdate.userErrors.map((e) => e.message).join(", ") };
+        return { ok: true };
+    } catch (err) {
+        return { ok: false, error: err instanceof Error ? err.message : "Kunde inte uppdatera produktdata." };
+    }
 }
