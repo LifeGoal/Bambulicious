@@ -166,7 +166,8 @@ const ADMIN_ORDERS_QUERY = `
                 totalPriceSet { shopMoney { amount currencyCode } }
                 subtotalPriceSet { shopMoney { amount currencyCode } }
                 totalShippingPriceSet { shopMoney { amount currencyCode } }
-                shippingAddress { name city country }
+                billingAddress { name company address1 address2 zip city country phone }
+                shippingAddress { name company address1 address2 zip city country phone }
                 lineItems(first: 25) {
                     nodes {
                         id
@@ -223,9 +224,9 @@ function mapFullAdminOrder(raw: RawAdminFullOrderNode): AdminOrderSummary {
     return {
         ...base,
         numericId,
-        customerName: raw.shippingAddress?.name ?? null,
-        shippingCity: raw.shippingAddress?.city ?? null,
-        shippingCountry: raw.shippingAddress?.country ?? null,
+        customerName: raw.billingAddress?.name ?? raw.shippingAddress?.name ?? null,
+        billingAddress: raw.billingAddress ?? null,
+        shippingAddress: raw.shippingAddress ?? null,
         note: raw.note,
         tags: raw.tags ?? [],
         shopifyAdminUrl: `https://admin.shopify.com/store/${storeSlug}/orders/${numericId}`,

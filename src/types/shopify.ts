@@ -202,11 +202,22 @@ export interface AdminTokenCache {
     expiresAt: number;
 }
 
+export interface OrderAddress {
+    name: string | null;
+    company: string | null;
+    address1: string | null;
+    address2: string | null;
+    zip: string | null;
+    city: string | null;
+    country: string | null;
+    phone: string | null;
+}
+
 export interface AdminOrderSummary extends CustomerOrder {
     numericId: string;
     customerName: string | null;
-    shippingCity: string | null;
-    shippingCountry: string | null;
+    billingAddress: OrderAddress | null;
+    shippingAddress: OrderAddress | null;
     note: string | null;
     tags: string[];
     shopifyAdminUrl: string;
@@ -237,7 +248,8 @@ export interface AdminInventoryOverview {
 export interface RawAdminFullOrderNode extends RawAdminOrderNode {
     note: string | null;
     tags: string[];
-    shippingAddress: { name: string | null; city: string | null; country: string | null } | null;
+    billingAddress: OrderAddress | null;
+    shippingAddress: OrderAddress | null;
 }
 
 export interface RawAdminProductNode {

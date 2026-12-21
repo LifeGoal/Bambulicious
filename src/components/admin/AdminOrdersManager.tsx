@@ -7,7 +7,7 @@ import { ArrowUpRight, ChevronDown, Package, Search } from "lucide-react";
 import { formatMoney } from "@/lib/shopify/storefront";
 import { formatFinancialStatus, formatFulfillmentStatus } from "@/lib/orders";
 import type { AdminOrdersManagerProps } from "@/types/components";
-import type { AdminOrderSummary } from "@/types/shopify";
+import type { AdminOrderSummary, OrderAddress } from "@/types/shopify";
 
 const ORDER_FILTERS = [
     { id: "all", label: "Alla" },
@@ -18,6 +18,17 @@ const ORDER_FILTERS = [
 
 function formatOrderDate(isoDate: string): string {
     return new Intl.DateTimeFormat("sv-SE", { year: "numeric", month: "long", day: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(isoDate));
+}
+
+function getAddressLines(address: OrderAddress | null): string[] {
+    if (!address) return [];
+    const cityLine = [address.zip, address.city].filter(Boolean).join(" ");
+    return [address.name, address.company, address.address1, address.address2, cityLine, address.country, address.phone].filter((line): line is string => Boolean(line && line.trim()));
+}
+
+function addressesMatch(a: OrderAddress | null, b: OrderAddress | null): boolean {
+    if (!a || !b) return false;
+    return getAddressLines(a).join("|") === getAddressLines(b).join("|");
 }
 
 export function AdminOrdersManager({ initialOrders, error }: AdminOrdersManagerProps) {
@@ -38,8 +49,8 @@ export function AdminOrdersManager({ initialOrders, error }: AdminOrdersManagerP
             if (filter === "paid" && order.financialStatus !== "PAID") return false;
 
             if (!q) return true;
-            const matchesOrder = order.name.toLowerCase().includes(q) || (order.email ?? "").toLowerCase().includes(q) || (order.customerName ?? "").toLowerCase().includes(q) || (order.shippingCity ?? "").toLowerCase().includes(q) || order.tags.some((t) => t.toLowerCase().includes(q)) || order.lineItems.some((item) => item.title.toLowerCase().includes(q));
-            return matchesOrder;
+            const addressText = [...getAddressLines(order.billingAddress), ...getAddressLines(order.shippingAddress)].join(" ").toLowerCase();
+            return order.name.toLowerCase().includes(q) || (order.email ?? "").toLowerCase().includes(q) || (order.customerName ?? "").toLowerCase().includes(q) || addressText.includes(q) || order.tags.some((t) => t.toLowerCase().includes(q)) || order.lineItems.some((item) => item.title.toLowerCase().includes(q));
         });
     }, [orders, search, filter]);
 
@@ -119,6 +130,9 @@ export function AdminOrdersManager({ initialOrders, error }: AdminOrdersManagerP
                         const tagValue = tagDrafts[order.id] ?? order.tags.join(", ");
                         const statusMsg = feedback[order.id];
                         const shippingValue = Number.parseFloat(order.shippingPrice.amount);
+                        const billingLines = getAddressLines(order.billingAddress);
+                        const shippingLines = getAddressLines(order.shippingAddress);
+                        const sameAddress = addressesMatch(order.billingAddress, order.shippingAddress);
 
                         return (
                             <article key={order.id} className="flex flex-col gap-5 rounded-2xl bg-neutral-100 p-6">
@@ -131,7 +145,7 @@ export function AdminOrdersManager({ initialOrders, error }: AdminOrdersManagerP
                                             <span className="text-sm text-neutral-600">{formatOrderDate(order.createdAt)}</span>
                                         </div>
                                         <p className="text-sm text-neutral-600">
-                                            {[order.customerName, order.email, order.shippingCity].filter(Boolean).join(" / ") || "Gästkund"}
+                                            {[order.customerName, order.email].filter(Boolean).join(" / ") || "Gästkund"}
                                         </p>
                                     </div>
 
@@ -182,6 +196,64 @@ export function AdminOrdersManager({ initialOrders, error }: AdminOrdersManagerP
                                             ))}
                                         </ul>
 
+                                        <div className="grid grid-cols-1 gap-6 rounded-xl bg-white p-5 md:grid-cols-3">
+                                            <div className="flex flex-col gap-2">
+                                                <h3 className="text-sm font-medium text-neutral-900">Faktureringsadress</h3>
+                                                {billingLines.length > 0 ? (
+                                                    <address className="flex flex-col gap-0.5 text-sm leading-relaxed text-neutral-600 not-italic">
+                                                        {billingLines.map((line, index) => (
+                                                            <span key={index} className={index === 0 ? "font-medium text-neutral-900" : ""}>{line}</span>
+                                                        ))}
+                                                    </address>
+                                                ) : (
+                                                    <p className="text-sm text-neutral-500">Ingen faktureringsadress angiven.</p>
+                                                )}
+                                            </div>
+
+                                            <div className="flex flex-col gap-2">
+                                                <h3 className="text-sm font-medium text-neutral-900">Leveransadress</h3>
+                                                {sameAddress ? (
+                                                    <p className="text-sm text-neutral-600">Samma som faktureringsadressen.</p>
+                                                ) : shippingLines.length > 0 ? (
+                                                    <address className="flex flex-col gap-0.5 text-sm leading-relaxed text-neutral-600 not-italic">
+                                                        {shippingLines.map((line, index) => (
+                                                            <span key={index} className={index === 0 ? "font-medium text-neutral-900" : ""}>{line}</span>
+                                                        ))}
+                                                    </address>
+                                                ) : (
+                                                    <p className="text-sm text-neutral-500">Ingen leveransadress angiven.</p>
+                                                )}
+                                            </div>
+
+                                            <div className="flex flex-col gap-2">
+                                                <h3 className="text-sm font-medium text-neutral-900">Sammanfattning</h3>
+                                                <dl className="flex flex-col gap-1.5 text-sm">
+                                                    <div className="flex items-baseline justify-between gap-4">
+                                                        <dt className="text-neutral-600">E-post</dt>
+                                                        <dd className="truncate font-medium text-neutral-900">{order.email ?? "Ej angiven"}</dd>
+                                                    </div>
+                                                    <div className="flex items-baseline justify-between gap-4">
+                                                        <dt className="text-neutral-600">Delsumma</dt>
+                                                        <dd className="font-medium text-neutral-900">
+                                                            {formatMoney(order.subtotalPrice.amount, order.subtotalPrice.currencyCode)}
+                                                        </dd>
+                                                    </div>
+                                                    <div className="flex items-baseline justify-between gap-4">
+                                                        <dt className="text-neutral-600">Frakt</dt>
+                                                        <dd className="font-medium text-neutral-900">
+                                                            {shippingValue > 0 ? formatMoney(order.shippingPrice.amount, order.shippingPrice.currencyCode) : "Fri frakt"}
+                                                        </dd>
+                                                    </div>
+                                                    <div className="flex items-baseline justify-between gap-4 border-t border-neutral-200 pt-1.5">
+                                                        <dt className="font-medium text-neutral-900">Totalt</dt>
+                                                        <dd className="font-display text-base font-medium text-neutral-900">
+                                                            {formatMoney(order.totalPrice.amount, order.totalPrice.currencyCode)}
+                                                        </dd>
+                                                    </div>
+                                                </dl>
+                                            </div>
+                                        </div>
+
                                         <div className="grid grid-cols-1 gap-4 rounded-xl bg-white p-5 lg:grid-cols-2">
                                             <div className="flex flex-col gap-1.5">
                                                 <label htmlFor={`note-${order.id}`} className="text-sm font-medium text-neutral-900">
@@ -192,13 +264,10 @@ export function AdminOrdersManager({ initialOrders, error }: AdminOrdersManagerP
 
                                             <div className="flex flex-col gap-1.5">
                                                 <label htmlFor={`tags-${order.id}`} className="text-sm font-medium text-neutral-900">
-                                                    Taggar (kommaseparerade)
+                                                    Taggar
                                                 </label>
+                                                <p className="text-xs text-neutral-500">Använd komma för att separera taggarna</p>
                                                 <input id={`tags-${order.id}`} type="text" value={tagValue} onChange={(e) => setTagDrafts((prev) => ({ ...prev, [order.id]: e.target.value }))} placeholder="t.ex. prioritet, reklamation" className="rounded-lg bg-neutral-100 px-3.5 py-2.5 text-sm text-neutral-900 placeholder:text-neutral-500 focus:ring-2 focus:ring-neutral-900 focus:outline-none" />
-                                                <span className="text-sm text-neutral-600">
-                                                    Frakt: {shippingValue > 0 ? formatMoney(order.shippingPrice.amount, order.shippingPrice.currencyCode) : "Fri frakt"}
-                                                    {order.shippingCountry ? ` / ${order.shippingCountry}` : ""}
-                                                </span>
                                             </div>
                                         </div>
 
