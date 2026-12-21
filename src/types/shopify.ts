@@ -135,3 +135,69 @@ export interface RawProductNode {
     priceRange: { minVariantPrice: Money; maxVariantPrice: Money };
     variants: { nodes: ProductVariant[] };
 }
+
+export interface MoneyBag {
+    shopMoney: Money;
+}
+
+export interface OrderLineItem {
+    id: string;
+    title: string;
+    variantTitle: string | null;
+    quantity: number;
+    productHandle: string | null;
+    image: ProductImage | null;
+    originalTotal: Money;
+    discountedTotal: Money;
+}
+
+export interface CustomerOrder {
+    id: string;
+    name: string;
+    email: string | null;
+    createdAt: string;
+    cancelledAt: string | null;
+    financialStatus: string | null;
+    fulfillmentStatus: string | null;
+    totalPrice: Money;
+    subtotalPrice: Money;
+    shippingPrice: Money;
+    statusPageUrl: string | null;
+    lineItems: OrderLineItem[];
+}
+
+export interface CustomerOrdersResult {
+    orders: CustomerOrder[];
+    error: string | null;
+}
+
+export interface RawAdminOrderLineItem {
+    id: string;
+    title: string;
+    variantTitle: string | null;
+    quantity: number;
+    image: ProductImage | null;
+    originalTotalSet: MoneyBag;
+    discountedTotalSet: MoneyBag;
+    product: { handle: string } | null;
+}
+
+export interface RawAdminOrderNode {
+    id: string;
+    name: string;
+    email: string | null;
+    createdAt: string;
+    cancelledAt: string | null;
+    displayFinancialStatus: string | null;
+    displayFulfillmentStatus: string | null;
+    statusPageUrl: string | null;
+    totalPriceSet: MoneyBag;
+    subtotalPriceSet: MoneyBag | null;
+    totalShippingPriceSet: MoneyBag | null;
+    lineItems: { nodes: RawAdminOrderLineItem[] };
+}
+
+export interface AdminTokenCache {
+    token: string;
+    expiresAt: number;
+}

@@ -1,4 +1,4 @@
-import type { FeaturedCategorySection, PageInfo, ProductSpecification, ShopInfo, StoreCart, StoreProduct } from "./shopify";
+import type { CustomerOrder, FeaturedCategorySection, PageInfo, ProductSpecification, ShopInfo, StoreCart, StoreProduct } from "./shopify";
 import type { SessionUser } from "./db";
 
 export type SortOption = "default" | "price-asc" | "price-desc" | "title-asc";
@@ -113,4 +113,17 @@ export interface AuthFormProps {
 
 export interface ProfileOverviewProps {
     user: SessionUser;
+    orders: CustomerOrder[];
+    ordersError?: string | null;
+}
+
+export interface OrderHistoryListProps {
+    orders: CustomerOrder[];
+    userEmail: string;
+    error?: string | null;
+}
+
+export interface UserAvatarProps {
+    size?: "sm" | "md" | "lg";
+    tone?: "light" | "dark";
 }

@@ -5,7 +5,8 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { ChevronDown, LogOut, Menu, ShieldCheck, ShoppingBag, User, X } from "lucide-react";
 import { useCart } from "@/components/cart/CartProvider";
-import { getFirstName, getUserInitials } from "@/lib/user";
+import { UserAvatar } from "@/components/ui/UserAvatar";
+import { getFirstName } from "@/lib/user";
 import type { HeaderProps } from "@/types/components";
 
 export function Header({ shopName, categories, solid = false, user }: HeaderProps) {
@@ -67,7 +68,6 @@ export function Header({ shopName, categories, solid = false, user }: HeaderProp
     const isSolid = solid || pathname !== "/" || scrolled || mobileMenuOpen;
     const navCategories = categories.slice(0, 3);
     const firstName = user ? getFirstName(user.name) : "";
-    const initials = user ? getUserInitials(user.name) : "";
 
     return (
         <header className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${isSolid ? "bg-white/95 text-neutral-900 shadow-xs backdrop-blur-md" : "bg-transparent text-white"}`}>
@@ -99,9 +99,7 @@ export function Header({ shopName, categories, solid = false, user }: HeaderProp
                     {user ? (
                         <div ref={userMenuRef} onMouseEnter={() => setUserMenuOpen(true)} onMouseLeave={() => setUserMenuOpen(false)} className="relative">
                             <button type="button" onClick={() => setUserMenuOpen((open) => !open)} aria-haspopup="menu" aria-expanded={userMenuOpen} aria-label={`Kontomeny för ${firstName}`} className="flex items-center gap-2 rounded-full py-1 pr-2 pl-1 transition-opacity hover:opacity-80">
-                                <span className={`flex size-7 items-center justify-center rounded-full text-xs font-medium ${isSolid ? "bg-neutral-900 text-white" : "bg-white text-neutral-900"}`}>
-                                    {initials}
-                                </span>
+                                <UserAvatar size="md" tone={isSolid ? "light" : "dark"} />
                                 <span className="hidden max-w-28 truncate text-sm font-medium sm:inline">
                                     {firstName}
                                 </span>
@@ -160,9 +158,7 @@ export function Header({ shopName, categories, solid = false, user }: HeaderProp
                     {user ? (
                         <>
                             <Link href="/profile" onClick={() => setMobileMenuOpen(false)} className="flex items-center gap-2.5 font-medium transition-opacity hover:opacity-70">
-                                <span className="flex size-6 items-center justify-center rounded-full bg-neutral-900 text-xs font-medium text-white">
-                                    {initials}
-                                </span>
+                                <UserAvatar size="sm" />
                                 <span>Profil ({firstName})</span>
                             </Link>
                             {user.role === "admin" ? (

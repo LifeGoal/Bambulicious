@@ -1,13 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { LogOut } from "lucide-react";
-import { getUserInitials } from "@/lib/user";
+import { UserAvatar } from "@/components/ui/UserAvatar";
+import { formatMoney } from "@/lib/shopify/storefront";
+import { OrderHistoryList } from "@/components/profile/OrderHistoryList";
 import type { ProfileOverviewProps } from "@/types/components";
 
-export function ProfileOverview({ user }: ProfileOverviewProps) {
+export function ProfileOverview({ user, orders, ordersError }: ProfileOverviewProps) {
     const router = useRouter();
     const [loggingOut, setLoggingOut] = useState(false);
 
@@ -23,48 +24,54 @@ export function ProfileOverview({ user }: ProfileOverviewProps) {
     };
 
     const memberSince = new Intl.DateTimeFormat("sv-SE", { year: "numeric", month: "long", day: "numeric" }).format(new Date(user.createdAt));
+    const totalSpent = orders.reduce((sum, order) => sum + (Number.parseFloat(order.totalPrice.amount) || 0), 0);
+    const currencyCode = orders[0]?.totalPrice.currencyCode ?? "SEK";
 
     return (
-        <div className="flex flex-col gap-12">
-            <div className="flex flex-col justify-between gap-6 border-b border-neutral-200 pb-8 sm:flex-row sm:items-center">
+        <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-12">
+            <aside className="flex flex-col gap-6 rounded-2xl bg-neutral-100 p-7 lg:sticky lg:top-28 lg:col-span-4">
                 <div className="flex items-center gap-4">
-                    <div className="flex size-14 shrink-0 items-center justify-center rounded-full bg-neutral-900 font-display text-lg font-medium text-white">
-                        {getUserInitials(user.name)}
-                    </div>
-                    <div className="flex flex-col gap-1">
-                        <h1 className="font-display text-3xl font-normal tracking-tight text-neutral-900 sm:text-4xl">
+                    <UserAvatar size="lg" />
+                    <div className="flex min-w-0 flex-col gap-0.5">
+                        <h1 className="truncate font-display text-2xl font-medium tracking-tight text-neutral-900">
                             {user.name}
                         </h1>
-                        <p className="text-sm text-neutral-600">
-                            {user.email}
-                        </p>
-                        <p className="text-sm text-neutral-600">
-                            Medlem sedan: {memberSince}
-                        </p>
+                        <p className="truncate text-sm text-neutral-600">{user.email}</p>
                     </div>
                 </div>
 
-                <button type="button" disabled={loggingOut} onClick={handleLogout} className="flex w-fit items-center gap-2 rounded-xl border border-neutral-300 bg-white px-4 py-2.5 text-sm font-medium text-neutral-900 transition-colors hover:bg-neutral-100 disabled:opacity-50">
+                <dl className="flex flex-col gap-3 border-t border-neutral-200 pt-5 text-sm">
+                    <div className="flex items-baseline justify-between gap-4">
+                        <dt className="text-neutral-600">Medlem sedan</dt>
+                        <dd className="font-medium text-neutral-900">{memberSince}</dd>
+                    </div>
+                    <div className="flex items-baseline justify-between gap-4">
+                        <dt className="text-neutral-600">Beställningar</dt>
+                        <dd className="font-medium text-neutral-900">{orders.length} st</dd>
+                    </div>
+                    {orders.length > 0 ? (
+                        <div className="flex items-baseline justify-between gap-4">
+                            <dt className="text-neutral-600">Totalt handlat</dt>
+                            <dd className="font-medium text-neutral-900">{formatMoney(String(totalSpent), currencyCode)}</dd>
+                        </div>
+                    ) : null}
+                </dl>
+
+                <button type="button" disabled={loggingOut} onClick={handleLogout} className="flex w-full items-center justify-center gap-2 rounded-xl bg-white px-4 py-3 text-sm font-medium text-neutral-900 transition-colors hover:bg-neutral-900 hover:text-white disabled:opacity-50">
                     <LogOut className="size-4" strokeWidth={1.75} />
                     <span>{loggingOut ? "Loggar ut..." : "Logga ut"}</span>
                 </button>
-            </div>
+            </aside>
 
-            <section className="flex flex-col gap-6">
-                <div className="flex items-baseline justify-between gap-4 border-b border-neutral-200 pb-4">
-                    <h2 className="font-display text-2xl font-normal tracking-tight text-neutral-900">
+            <section className="flex flex-col gap-6 lg:col-span-8">
+                <div className="flex items-baseline justify-between gap-4">
+                    <h2 className="font-display text-3xl font-normal tracking-tight text-neutral-900">
                         Mina beställningar
                     </h2>
+                    {orders.length > 0 ? <span className="text-sm text-neutral-600">{orders.length} st</span> : null}
                 </div>
 
-                <div className="flex flex-col items-start gap-4 rounded-2xl bg-neutral-100 p-8">
-                    <p className="text-sm text-neutral-600">
-                        Här visas dina beställningar kopplade till din e-postadress: {user.email}.
-                    </p>
-                    <Link href="/products" className="rounded-xl bg-neutral-900 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-neutral-800">
-                        Utforska sortimentet
-                    </Link>
-                </div>
+                <OrderHistoryList orders={orders} userEmail={user.email} error={ordersError} />
             </section>
         </div>
     );

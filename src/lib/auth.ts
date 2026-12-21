@@ -5,6 +5,9 @@ import { getDb } from "@/db";
 import { sessions, users } from "@/db/schema";
 import type { SessionUser } from "@/types/db";
 
+export const SESSION_COOKIE = "bambulicious_session";
+export const SESSION_MAX_AGE = 60 * 60 * 24 * 14;
+
 export function hashPassword(password: string): string {
     const salt = crypto.randomBytes(16).toString("hex");
     const derived = crypto.scryptSync(password, salt, 64).toString("hex");
@@ -28,7 +31,7 @@ export async function createSession(userId: string): Promise<{ token: string; ex
     const db = getDb();
     const token = crypto.randomBytes(32).toString("hex");
     const sessionId = hashSessionToken(token);
-    const expiresAt = new Date(Date.now() + (60 * 60 * 24 * 14) * 1000);
+    const expiresAt = new Date(Date.now() + SESSION_MAX_AGE * 1000);
 
     await db.insert(sessions).values({ id: sessionId, userId, expiresAt });
     return { token, expiresAt };
@@ -43,7 +46,7 @@ export async function destroySession(token: string): Promise<void> {
 export async function getCurrentUser(): Promise<SessionUser | null> {
     try {
         const cookieStore = await cookies();
-        const token = cookieStore.get("bambulicious_session")?.value;
+        const token = cookieStore.get(SESSION_COOKIE)?.value;
         if (!token) return null;
 
         const db = getDb();
