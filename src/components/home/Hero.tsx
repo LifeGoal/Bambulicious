@@ -99,10 +99,6 @@ export function Hero({ products }: HeroProps) {
                                 <Link href={`/products/${activeProduct.handle}#specifikationer`} className="rounded-md bg-white/15 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-white/25">
                                     Specifikationer
                                 </Link>
-                                <Link href={`/products/${activeProduct.handle}#galleri`} className="flex items-center gap-2 rounded-md bg-white/15 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-white/25">
-                                    <Images className="size-3.5" strokeWidth={1.5} />
-                                    <span>Visa galleri</span>
-                                </Link>
                             </div>
                         </div>
                     </div>
