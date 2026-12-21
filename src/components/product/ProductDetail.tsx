@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
-import { ChevronDown, Minus, Plus, RotateCcw, ShieldCheck, Truck } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+import { ChevronDown, ChevronLeft, ChevronRight, Minus, Plus, RotateCcw, ShieldCheck, Truck, X, ZoomIn } from "lucide-react";
 import { useCart } from "@/components/cart/CartProvider";
 import { trackAddToCart, trackViewItem } from "@/lib/analytics/gtm";
 import type { ProductDetailProps, ProductInfoItem } from "@/types/components";
@@ -20,6 +21,7 @@ export function ProductDetail({ product, shop }: ProductDetailProps) {
     });
     const [quantity, setQuantity] = useState(1);
     const [openInfoId, setOpenInfoId] = useState<string | null>("shipping");
+    const [lightboxOpen, setLightboxOpen] = useState(false);
 
     const galleryImages = useMemo<ProductImage[]>(() => {
         const seen = new Set<string>();
@@ -43,6 +45,38 @@ export function ProductDetail({ product, shop }: ProductDetailProps) {
 
     const [activeImageUrl, setActiveImageUrl] = useState<string>(initialVariant?.image?.url ?? galleryImages[0]?.url ?? "");
     const currentImage = galleryImages.find((img) => img.url === activeImageUrl) ?? activeVariant?.image ?? galleryImages[0] ?? null;
+    const currentImageIndex = currentImage ? galleryImages.findIndex((img) => img.url === currentImage.url) : -1;
+
+    useEffect(() => {
+        if (!lightboxOpen) return;
+        const previousOverflow = document.body.style.overflow;
+        document.body.style.overflow = "hidden";
+
+        const handleKeyDown = (event: KeyboardEvent) => {
+            if (event.key === "Escape") setLightboxOpen(false);
+            if (galleryImages.length <= 1) return;
+            if (event.key === "ArrowRight") {
+                const nextIndex = (currentImageIndex + 1 + galleryImages.length) % galleryImages.length;
+                setActiveImageUrl(galleryImages[nextIndex].url);
+            }
+            if (event.key === "ArrowLeft") {
+                const prevIndex = (currentImageIndex - 1 + galleryImages.length) % galleryImages.length;
+                setActiveImageUrl(galleryImages[prevIndex].url);
+            }
+        };
+
+        window.addEventListener("keydown", handleKeyDown);
+        return () => {
+            document.body.style.overflow = previousOverflow;
+            window.removeEventListener("keydown", handleKeyDown);
+        };
+    }, [lightboxOpen, galleryImages, currentImageIndex]);
+
+    const stepGallery = (direction: -1 | 1) => {
+        if (galleryImages.length <= 1) return;
+        const nextIndex = (currentImageIndex + direction + galleryImages.length) % galleryImages.length;
+        setActiveImageUrl(galleryImages[nextIndex].url);
+    };
     const price = activeVariant?.price ?? product.priceRange.minVariantPrice;
     const compareAtPrice = activeVariant?.compareAtPrice ?? null;
     const priceAmount = Number.parseFloat(price.amount);
@@ -86,15 +120,20 @@ export function ProductDetail({ product, shop }: ProductDetailProps) {
     return (
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-2 lg:gap-16">
             <div id="galleri" className="flex flex-col gap-4">
-                <div className="relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-3xl bg-neutral-100 p-8 sm:p-12">
+                <div className="relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-3xl bg-neutral-100">
                     {hasDiscount ? (
-                        <span className="absolute top-4 left-4 z-10 rounded-full bg-neutral-900 px-3 py-1 text-xs font-medium text-white">
+                        <span className="pointer-events-none absolute top-4 left-4 z-10 rounded-full bg-neutral-900 px-3 py-1 text-xs font-medium text-white">
                             Rea
                         </span>
                     ) : null}
 
                     {currentImage ? (
-                        <Image src={currentImage.url} alt={currentImage.altText ?? product.title} width={currentImage.width ?? 1000} height={currentImage.height ?? 1000} priority loading="eager" sizes="(max-width: 1024px) 100vw, 50vw" className="size-full object-contain" />
+                        <button type="button" onClick={() => setLightboxOpen(true)} aria-label={`Förstora bild på ${product.title}`} className="group relative flex size-full cursor-zoom-in items-center justify-center p-8 sm:p-12">
+                            <Image src={currentImage.url} alt={currentImage.altText ?? product.title} width={currentImage.width ?? 1000} height={currentImage.height ?? 1000} priority loading="eager" sizes="(max-width: 1024px) 100vw, 50vw" className="size-full object-contain transition-transform duration-300 group-hover:scale-103" />
+                            <span aria-hidden="true" className="absolute right-4 bottom-4 flex size-10 items-center justify-center rounded-full bg-white text-neutral-900 opacity-0 shadow-xs transition-opacity duration-200 group-hover:opacity-100">
+                                <ZoomIn className="size-4" strokeWidth={1.75} />
+                            </span>
+                        </button>
                     ) : <span className="text-sm text-neutral-600">Bild saknas</span>}
                 </div>
 
@@ -218,6 +257,56 @@ export function ProductDetail({ product, shop }: ProductDetailProps) {
                     })}
                 </div>
             </div>
+
+            <AnimatePresence>
+                {lightboxOpen && currentImage ? (
+                    <motion.div
+                        role="dialog"
+                        aria-modal="true"
+                        aria-label={`Förstorad bild på ${product.title}`}
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.2 }}
+                        onClick={() => setLightboxOpen(false)}
+                        className="fixed inset-0 z-50 flex items-center justify-center bg-neutral-950/75 p-4 backdrop-blur-xs sm:p-8"
+                    >
+                        <motion.div
+                            initial={{ opacity: 0, scale: 0.96 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            exit={{ opacity: 0, scale: 0.96 }}
+                            transition={{ duration: 0.2 }}
+                            onClick={(event) => event.stopPropagation()}
+                            className="relative flex max-h-[88vh] w-full max-w-4xl flex-col items-center justify-center rounded-3xl bg-neutral-100 p-8 sm:p-14"
+                        >
+                            <button type="button" onClick={() => setLightboxOpen(false)} aria-label="Stäng förstorad bild" className="absolute top-4 right-4 z-10 flex size-10 items-center justify-center rounded-full bg-white text-neutral-900 transition-colors hover:bg-neutral-900 hover:text-white">
+                                <X className="size-5" strokeWidth={1.75} />
+                            </button>
+
+                            {galleryImages.length > 1 ? (
+                                <>
+                                    <button type="button" onClick={() => stepGallery(-1)} aria-label="Föregående bild" className="absolute top-1/2 left-4 z-10 flex size-11 -translate-y-1/2 items-center justify-center rounded-full bg-white text-neutral-900 transition-colors hover:bg-neutral-900 hover:text-white">
+                                        <ChevronLeft className="size-5" strokeWidth={1.75} />
+                                    </button>
+                                    <button type="button" onClick={() => stepGallery(1)} aria-label="Nästa bild" className="absolute top-1/2 right-4 z-10 flex size-11 -translate-y-1/2 items-center justify-center rounded-full bg-white text-neutral-900 transition-colors hover:bg-neutral-900 hover:text-white">
+                                        <ChevronRight className="size-5" strokeWidth={1.75} />
+                                    </button>
+                                </>
+                            ) : null}
+
+                            <div className="flex max-h-[70vh] w-full items-center justify-center">
+                                <Image src={currentImage.url} alt={currentImage.altText ?? product.title} width={currentImage.width ?? 1000} height={currentImage.height ?? 1000} loading="eager" sizes="(max-width: 1024px) 92vw, 900px" className="max-h-[70vh] w-auto object-contain" />
+                            </div>
+
+                            {galleryImages.length > 1 ? (
+                                <span className="mt-4 text-sm text-neutral-600">
+                                    {currentImageIndex + 1} / {galleryImages.length}
+                                </span>
+                            ) : null}
+                        </motion.div>
+                    </motion.div>
+                ) : null}
+            </AnimatePresence>
         </div>
     );
 }
