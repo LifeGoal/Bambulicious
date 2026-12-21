@@ -4,7 +4,7 @@ export function ProductSpecs({ specifications }: ProductSpecsProps) {
     if (specifications.length === 0) return null;
 
     return (
-        <section id="specifikationer" className="flex flex-col gap-8 border-t border-neutral-200 pt-16">
+        <section id="specifikationer" className="scroll-mt-16 flex flex-col gap-8 border-t border-neutral-200 pt-16">
             <h2 className="font-display text-2xl font-normal tracking-tight text-neutral-900 sm:text-3xl">
                 Specifikationer
             </h2>
