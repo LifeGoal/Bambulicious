@@ -52,15 +52,6 @@ export default async function AdminDashboardPage() {
                         Live-statistik från Shopify och databasen.
                     </p>
                 </div>
-
-                <div className="flex flex-wrap items-center gap-3">
-                    <Link href="/admin/orders" className="rounded-xl bg-neutral-100 px-4 py-2.5 text-sm font-medium text-neutral-900 transition-colors hover:bg-neutral-200/80">
-                        Hantera ordrar
-                    </Link>
-                    <Link href="/admin/batch" className="rounded-xl bg-neutral-900 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-neutral-800">
-                        Öppna funktioner
-                    </Link>
-                </div>
             </div>
 
             {ordersResult.error ? (
