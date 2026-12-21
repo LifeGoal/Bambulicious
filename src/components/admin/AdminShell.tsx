@@ -11,7 +11,7 @@ const NAV_ITEMS = [
     { href: "/admin", label: "Översikt", icon: LayoutDashboard, exact: true },
     { href: "/admin/orders", label: "Ordrar", icon: ShoppingBag, exact: false },
     { href: "/admin/users", label: "Användare", icon: Users, exact: false },
-    { href: "/admin/batch", label: "Funktioner", icon: SlidersHorizontal, exact: false },
+    { href: "/admin/batch", label: "Batch Studio", icon: SlidersHorizontal, exact: false },
     { href: "/admin/logs", label: "Loggar", icon: ScrollText, exact: false },
 ];
 
