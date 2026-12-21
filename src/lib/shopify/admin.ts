@@ -1,4 +1,4 @@
-import type { AdminTokenCache, CustomerOrder, CustomerOrdersResult, GraphQLResponse, Money, RawAdminOrderNode } from "@/types/shopify";
+import type { AdminInventoryOverview, AdminOrderSummary, AdminOrdersResult, AdminTokenCache, CustomerOrder, CustomerOrdersResult, GraphQLResponse, Money, RawAdminFullOrderNode, RawAdminOrderNode, RawAdminProductNode } from "@/types/shopify";
 
 let cachedToken: AdminTokenCache | null = null;
 
@@ -147,4 +147,123 @@ export async function getOrdersByEmail(email: string, first = 20): Promise<Custo
         if (lower.includes("access denied")) return { orders: [], error: "Orderhistorik kräver behörigheten read_orders i Shopify Dev Dashboard." };
         return { orders: [], error: "Kunde inte hämta dina beställningar just nu. Försök igen om en stund." };
     }
+}
+
+const ADMIN_ORDERS_QUERY = `
+    query GetAdminOrders($first: Int!) {
+        orders(first: $first, sortKey: CREATED_AT, reverse: true) {
+            nodes {
+                id
+                name
+                email
+                note
+                tags
+                createdAt
+                cancelledAt
+                displayFinancialStatus
+                displayFulfillmentStatus
+                statusPageUrl
+                totalPriceSet { shopMoney { amount currencyCode } }
+                subtotalPriceSet { shopMoney { amount currencyCode } }
+                totalShippingPriceSet { shopMoney { amount currencyCode } }
+                shippingAddress { name city country }
+                lineItems(first: 25) {
+                    nodes {
+                        id
+                        title
+                        variantTitle
+                        quantity
+                        image { url altText width height }
+                        originalTotalSet { shopMoney { amount currencyCode } }
+                        discountedTotalSet { shopMoney { amount currencyCode } }
+                        product { handle }
+                    }
+                }
+            }
+        }
+    }
+`;
+
+const ADMIN_ORDER_UPDATE_MUTATION = `
+    mutation UpdateAdminOrder($input: OrderInput!) {
+        orderUpdate(input: $input) {
+            order { id note tags }
+            userErrors { field message }
+        }
+    }
+`;
+
+const ADMIN_INVENTORY_OVERVIEW_QUERY = `
+    query GetAdminInventoryOverview($first: Int!) {
+        products(first: $first, sortKey: INVENTORY_TOTAL) {
+            nodes {
+                id
+                handle
+                title
+                vendor
+                productType
+                status
+                totalInventory
+                featuredImage { url altText width height }
+            }
+        }
+    }
+`;
+
+function getStoreSlug(): string {
+    const { domain } = getAdminConfig();
+    return domain.replace(/\.myshopify\.com$/i, "");
+}
+
+function mapFullAdminOrder(raw: RawAdminFullOrderNode): AdminOrderSummary {
+    const base = mapAdminOrder(raw);
+    const numericId = raw.id.split("/").pop() ?? "";
+    const storeSlug = getStoreSlug();
+
+    return {
+        ...base,
+        numericId,
+        customerName: raw.shippingAddress?.name ?? null,
+        shippingCity: raw.shippingAddress?.city ?? null,
+        shippingCountry: raw.shippingAddress?.country ?? null,
+        note: raw.note,
+        tags: raw.tags ?? [],
+        shopifyAdminUrl: `https://admin.shopify.com/store/${storeSlug}/orders/${numericId}`,
+    };
+}
+
+export async function getAdminOrders(first = 50): Promise<AdminOrdersResult> {
+    try {
+        const data = await shopifyAdminFetch<{ orders: { nodes: RawAdminFullOrderNode[] } }>(ADMIN_ORDERS_QUERY, { first });
+        return { orders: data.orders.nodes.map(mapFullAdminOrder), error: null };
+    } catch (err) {
+        const message = err instanceof Error ? err.message : "Kunde inte hämta ordrar från Shopify.";
+        const lower = message.toLowerCase();
+        if (lower.includes("protected-customer-data") || lower.includes("not approved to access the order")) return { orders: [], error: "Appen saknar godkännande för skyddad kunddata i Shopify Dev Dashboard." };
+        return { orders: [], error: message };
+    }
+}
+
+export async function updateAdminOrder(orderId: string, input: { note?: string; tags?: string[] }): Promise<{ ok: boolean; error?: string; order?: { id: string; note: string | null; tags: string[] } }> {
+    try {
+        const data = await shopifyAdminFetch<{ orderUpdate: { order: { id: string; note: string | null; tags: string[] } | null; userErrors: { message: string }[] } }>(ADMIN_ORDER_UPDATE_MUTATION, { input: { id: orderId, note: input.note, tags: input.tags } });
+
+        if (data.orderUpdate.userErrors.length > 0) return { ok: false, error: data.orderUpdate.userErrors.map((e) => e.message).join(", ") };
+        if (!data.orderUpdate.order) return { ok: false, error: "Shopify returnerade ingen uppdaterad order." };
+
+        return { ok: true, order: data.orderUpdate.order };
+    } catch (err) {
+        const message = err instanceof Error ? err.message : "Kunde inte uppdatera ordern.";
+        if (message.toLowerCase().includes("access denied")) return { ok: false, error: "Uppdatering av ordrar kräver behörigheten write_orders i Shopify Dev Dashboard." };
+        return { ok: false, error: message };
+    }
+}
+
+export async function getAdminInventoryOverview(): Promise<AdminInventoryOverview> {
+    const data = await shopifyAdminFetch<{ products: { nodes: RawAdminProductNode[] } }>(ADMIN_INVENTORY_OVERVIEW_QUERY, { first: 250 });
+    const products = data.products.nodes;
+    const outOfStockCount = products.filter((p) => p.totalInventory <= 0).length;
+    const lowStockProducts = products.filter((p) => p.totalInventory <= 5).slice(0, 8);
+
+    return { totalProducts: products.length, outOfStockCount, lowStockProducts };
 }

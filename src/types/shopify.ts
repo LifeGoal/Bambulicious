@@ -201,3 +201,52 @@ export interface AdminTokenCache {
     token: string;
     expiresAt: number;
 }
+
+export interface AdminOrderSummary extends CustomerOrder {
+    numericId: string;
+    customerName: string | null;
+    shippingCity: string | null;
+    shippingCountry: string | null;
+    note: string | null;
+    tags: string[];
+    shopifyAdminUrl: string;
+}
+
+export interface AdminOrdersResult {
+    orders: AdminOrderSummary[];
+    error: string | null;
+}
+
+export interface AdminProductSummary {
+    id: string;
+    handle: string;
+    title: string;
+    vendor: string;
+    productType: string;
+    status: string;
+    totalInventory: number;
+    featuredImage: ProductImage | null;
+}
+
+export interface AdminInventoryOverview {
+    totalProducts: number;
+    outOfStockCount: number;
+    lowStockProducts: AdminProductSummary[];
+}
+
+export interface RawAdminFullOrderNode extends RawAdminOrderNode {
+    note: string | null;
+    tags: string[];
+    shippingAddress: { name: string | null; city: string | null; country: string | null } | null;
+}
+
+export interface RawAdminProductNode {
+    id: string;
+    handle: string;
+    title: string;
+    vendor: string;
+    productType: string;
+    status: string;
+    totalInventory: number;
+    featuredImage: ProductImage | null;
+}

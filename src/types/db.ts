@@ -10,3 +10,24 @@ export interface SessionUser {
     role: UserRole;
     createdAt: string;
 }
+
+export interface AdminUserRow {
+    id: string;
+    email: string;
+    name: string;
+    role: UserRole;
+    createdAt: string;
+}
+
+export interface RecentBatchJobRow {
+    id: string;
+    actionType: BatchActionType;
+    status: BatchJobStatus;
+    summary: string;
+    totalTargets: number;
+    successCount: number;
+    failureCount: number;
+    executedByName: string;
+    isRolledBack: boolean;
+    createdAt: string;
+}

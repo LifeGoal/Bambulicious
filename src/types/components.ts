@@ -1,5 +1,5 @@
-import type { CustomerOrder, FeaturedCategorySection, PageInfo, ProductSpecification, ShopInfo, StoreCart, StoreProduct } from "./shopify";
-import type { SessionUser } from "./db";
+import type { AdminOrderSummary, CustomerOrder, FeaturedCategorySection, PageInfo, ProductSpecification, ShopInfo, StoreCart, StoreProduct } from "./shopify";
+import type { AdminUserRow, SessionUser } from "./db";
 
 export type SortOption = "default" | "price-asc" | "price-desc" | "title-asc";
 export type AuthMode = "login" | "register";
@@ -126,4 +126,23 @@ export interface OrderHistoryListProps {
 export interface UserAvatarProps {
     size?: "sm" | "md" | "lg";
     tone?: "light" | "dark";
+}
+
+export interface AdminShellProps {
+    user: SessionUser;
+    children: React.ReactNode;
+}
+
+export interface AdminOrdersManagerProps {
+    initialOrders: AdminOrderSummary[];
+    error?: string | null;
+}
+
+export interface AdminUsersManagerProps {
+    initialUsers: AdminUserRow[];
+    currentUserId: string;
+}
+
+export interface AdminUserRouteContext {
+    params: Promise<{ id: string }>;
 }

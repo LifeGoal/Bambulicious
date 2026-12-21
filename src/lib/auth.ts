@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import { and, eq, gt } from "drizzle-orm";
 import { getDb } from "@/db";
 import { sessions, users } from "@/db/schema";
@@ -74,4 +75,17 @@ export async function getCurrentUser(): Promise<SessionUser | null> {
     } catch {
         return null;
     }
+}
+
+export async function requireAdmin(): Promise<SessionUser> {
+    const user = await getCurrentUser();
+    if (!user) redirect("/login");
+    if (user.role !== "admin") redirect("/");
+    return user;
+}
+
+export async function getAdminApiUser(): Promise<SessionUser | null> {
+    const user = await getCurrentUser();
+    if (!user || user.role !== "admin") return null;
+    return user;
 }
