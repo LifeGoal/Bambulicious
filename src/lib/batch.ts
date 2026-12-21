@@ -1,4 +1,5 @@
 import type { BatchOperationInput, BatchPreviewItem, BatchProduct, PriceAdjustMode, PriceRounding } from "@/types/batch";
+import type { BatchActionType, BatchJobStatus } from "@/types/db";
 
 function applyRounding(value: number, rounding: PriceRounding): number {
     const safe = Math.max(1, value);
@@ -187,4 +188,45 @@ export function buildBatchSummary(operation: BatchOperationInput, targetCount: n
     const unit = targetCount === 1 ? "produkt" : "produkter";
     const modeLabel = operation.mode === "add" ? "La till taggar" : operation.mode === "remove" ? "Tog bort taggar" : "Ersatte taggar";
     return `${modeLabel} (${operation.tags.join(", ")}) på ${targetCount} ${unit}`;
+}
+
+export function formatBatchActionType(actionType: BatchActionType): string {
+    switch (actionType) {
+        case "PRICE_ADJUST":
+            return "Pris / Rea";
+        case "INVENTORY_ADJUST":
+            return "Lagersaldo";
+        case "COLLECTION_MOVE":
+            return "Kategori";
+        case "TAG_UPDATE":
+            return "Taggar";
+        case "ROLLBACK":
+            return "Återställning";
+    }
+}
+
+export function formatBatchJobStatus(status: BatchJobStatus): string {
+    switch (status) {
+        case "SUCCESS":
+            return "Lyckades";
+        case "PARTIAL":
+            return "Delvis lyckades";
+        case "FAILED":
+            return "Misslyckades";
+    }
+}
+
+export function formatBatchState(state: Record<string, unknown>): string {
+    if ("price" in state) {
+        const priceLabel = formatKr(String(state.price ?? ""));
+        const compareAt = state.compareAtPrice ? formatKr(String(state.compareAtPrice)) : null;
+        return compareAt ? `${priceLabel} (ord. ${compareAt})` : priceLabel;
+    }
+    if ("quantity" in state) return `${Number(state.quantity ?? 0)} st`;
+    if ("productType" in state) {
+        const type = String(state.productType ?? "").trim();
+        return type || "Saknar kategori";
+    }
+    if ("tags" in state && Array.isArray(state.tags)) return state.tags.length > 0 ? state.tags.map(String).join(", ") : "Inga taggar";
+    return JSON.stringify(state);
 }

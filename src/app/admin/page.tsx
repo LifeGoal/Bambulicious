@@ -203,14 +203,16 @@ export default async function AdminDashboardPage() {
                         ) : (
                             <ul className="flex flex-col gap-3">
                                 {recentJobs.map((job) => (
-                                    <li key={job.id} className="flex flex-col gap-1 rounded-xl bg-white p-4">
-                                        <div className="flex items-baseline justify-between gap-3">
-                                            <span className="truncate text-sm font-medium text-neutral-900">{job.summary}</span>
-                                            <span className="shrink-0 text-sm text-neutral-600">{formatShortDate(job.createdAt)}</span>
-                                        </div>
-                                        <span className="text-sm text-neutral-600">
-                                            {job.executedByName} / {job.successCount} av {job.totalTargets} uppdaterade
-                                        </span>
+                                    <li key={job.id}>
+                                        <Link href={`/admin/logs/${job.id}`} className="flex flex-col gap-1 rounded-xl bg-white p-4 transition-colors hover:bg-neutral-50">
+                                            <div className="flex items-baseline justify-between gap-3">
+                                                <span className="truncate text-sm font-medium text-neutral-900">{job.summary}</span>
+                                                <span className="shrink-0 text-sm text-neutral-600">{formatShortDate(job.createdAt)}</span>
+                                            </div>
+                                            <span className="text-sm text-neutral-600">
+                                                {job.executedByName} ({job.successCount} av {job.totalTargets} uppdaterade)
+                                            </span>
+                                        </Link>
                                     </li>
                                 ))}
                             </ul>

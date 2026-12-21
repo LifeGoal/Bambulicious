@@ -1,5 +1,5 @@
 import type { AdminOrderSummary, CustomerOrder, FeaturedCategorySection, PageInfo, ProductSpecification, ShopInfo, StoreCart, StoreProduct } from "./shopify";
-import type { AdminUserRow, SessionUser } from "./db";
+import type { AdminUserRow, BatchJobDetail, BatchJobLogEntry, SessionUser } from "./db";
 import type { BatchProduct } from "./batch";
 
 export type SortOption = "default" | "price-asc" | "price-desc" | "title-asc";
@@ -153,4 +153,16 @@ export interface BatchStudioProps {
     categories: string[];
     vendors: string[];
     locationName: string | null;
+}
+
+export interface AdminLogsManagerProps {
+    initialJobs: BatchJobLogEntry[];
+}
+
+export interface AdminLogDetailViewProps {
+    job: BatchJobDetail;
+}
+
+export interface AdminLogRouteContext {
+    params: Promise<{ id: string }>;
 }

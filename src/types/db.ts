@@ -31,3 +31,31 @@ export interface RecentBatchJobRow {
     isRolledBack: boolean;
     createdAt: string;
 }
+
+export interface BatchJobLogEntry extends RecentBatchJobRow {
+    note: string | null;
+    parametersJson: Record<string, unknown>;
+    durationMs: number;
+    executedByEmail: string;
+    rolledBackFromJobId: string | null;
+}
+
+export interface BatchJobDetailItem {
+    id: string;
+    jobId: string;
+    productId: string;
+    productTitle: string;
+    variantId: string | null;
+    variantTitle: string | null;
+    inventoryItemId: string | null;
+    locationId: string | null;
+    status: BatchItemStatus;
+    beforeState: Record<string, unknown>;
+    afterState: Record<string, unknown>;
+    errorMessage: string | null;
+    createdAt: string;
+}
+
+export interface BatchJobDetail extends BatchJobLogEntry {
+    items: BatchJobDetailItem[];
+}
