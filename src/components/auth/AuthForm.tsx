@@ -78,8 +78,8 @@ export function AuthForm({ mode }: AuthFormProps) {
                 </button>
             </form>
 
-            <p className="text-center text-sm text-neutral-600">
-                {isLogin ? "Har du inget konto ännu?" : "Har du redan ett konto?"}{" "}
+            <p className="flex flex-col gap-1 text-center text-sm text-neutral-600">
+                {isLogin ? "Har du inget konto ännu?" : "Har du redan ett konto?"}
                 <Link href={isLogin ? "/register" : "/login"} className="font-medium text-neutral-900 underline underline-offset-4 transition-opacity hover:opacity-70">
                     {isLogin ? "Skapa konto" : "Logga in"}
                 </Link>
